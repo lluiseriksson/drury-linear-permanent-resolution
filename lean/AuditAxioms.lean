@@ -1,0 +1,20 @@
+import DruryPermanent
+
+#print axioms DruryPermanent.drury_n2_exact
+#print axioms DruryPermanent.drury_n3_schur_identity
+#print axioms DruryPermanent.drury_n3_inequality
+#print axioms DruryPermanent.direct_sum_preserves_violation
+#print axioms DruryPermanent.factorial_log_convexity
+#print axioms DruryPermanent.christoffel_darboux_m2
+#print axioms DruryPermanent.christoffel_darboux_m3_q1
+#print axioms DruryPermanent.m2_charpoly_factor
+#print axioms DruryPermanent.m_inf_tail_ratio_bound
+#print axioms DruryPermanent.complex_n15_per_eq
+#print axioms DruryPermanent.complex_n15_L_eq
+#print axioms DruryPermanent.complex_n15_violation
+#print axioms DruryPermanent.complex_n15_exact_ratio
+#print axioms DruryPermanent.complex_rank2_all_n_ge_15
+#print axioms DruryPermanent.complex_gaussian_int_n132_violation
+#print axioms DruryPermanent.real_rank3_all_n_ge_73
+#print axioms DruryPermanent.fallingNat_le_pow
+#print axioms DruryPermanent.finite_to_bf_falling_factorial

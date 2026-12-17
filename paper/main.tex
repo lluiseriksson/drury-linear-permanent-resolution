@@ -1,0 +1,783 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\per}{per}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\Sym}{Sym}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Hp}{\mathcal{H}_n^+}
+\newcommand{\Sp}{\mathcal{S}_n^+}
+\newcommand{\F}{\mathcal{F}}
+
+\title{\textbf{Resolution of Drury's Linear Permanent Conjecture: Real Rank-Two Spectral Barrier, Complex Logarithmic Unboundedness, and Real Rank-Three Refutation}}
+\author{Lluis Eriksson}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $A = (a_{ij})$ be an $n \times n$ positive semidefinite Hermitian matrix, let $B = A(1|1)$ be obtained by deleting its first row and column, and for $k \in \{2,\dots,n\}$ let $B_{kk} = A(\{1,k\}|\{1,k\})$ denote the principal submatrix obtained by deleting rows and columns $1$ and $k$. In his 2016 survey of open permanent conjectures, Fuzhen Zhang highlighted Stephen Drury's quadratic permanent conjecture together with its linear consequence
+\[
+L(A) := \sum_{k=2}^n |a_{1k}|^2 \per(B_{kk}) \le \per(A),
+\]
+remarking that this linear inequality itself was an interesting open problem. While the stronger quadratic inequality was disproved over $\C$ by Hutchinson (2017) and over $\R$ by Chalmers (2026), the linear conjecture remained open over both $\C$ and $\R$.
+
+We resolve Drury's linear permanent conjecture completely over both fields, establishing its exact dimension, rank, and asymptotic behavior. Let $\Gamma_n^{\C}$ and $\Gamma_n^{\R}$ denote the suprema of $L(A)/\per(A)$ over positive semidefinite Hermitian and real symmetric $n \times n$ matrices with $\per(A) > 0$. First, we prove the exact small-dimension constants $\Gamma_2^{\C} = \Gamma_2^{\R} = \Gamma_3^{\C} = \Gamma_3^{\R} = 1/2$, the universal Lieb upper bound $\Gamma_n^{\C} \le (n-1)/2$, the rank-one identity $L(A) = \per(A)/n$, and validity on the entrywise nonnegative Hermitian cone. Second, for every $n \ge 2$ and every real symmetric positive semidefinite matrix $A$ of rank at most two, we prove unconditionally that $L(A) \le \lambda_{\max}(M_\infty)\per(A) < \per(A)$ via a Christoffel-Darboux reduction to an infinite symmetric operator $M_\infty$ combined with a Gamma-integral correlation factorization and Schur's product theorem; an elementary weighted Schur test gives $\|M_\infty\|_{\ell^2\to\ell^2} < 9/10$, interval-arithmetic block $LDL^T$ certification narrows $\lambda_{\max}(M_\infty)$ to $(0.613936, 0.613940)$, and an explicit real rank-two family attains the asymptotic lower bound $(1+\sqrt{7})/6 \approx 0.607625$. Third, over $\C$ we refute the conjecture at rank two for every $n \ge 15$ by an explicit roots-of-unity family (giving exact reduced ratio $8479/8355$ at $n=15$ and a pure Gaussian-integer witness at $n=132$), and we prove unconditional logarithmic unboundedness $\Gamma_n^{\C} \ge \lfloor \frac{1}{2}\log_2(n/16)\rfloor / (50 e^{9/4}) = \Omega(\log n)$ for all $n \ge 64$ via a finite-dimension to Bargmann-Fock comparison lemma and a dyadic circle construction. Fourth, over $\R$ we refute the conjecture at rank three for every $n \ge 73$ via an explicit integer rank-three positive semidefinite witness $A_{73}^{\R} \in \Z^{73\times 73}$ with ratio $1.0059169\dots > 1$ and an all-$n \ge 73$ degree-$28$ polynomial positivity certificate, thereby establishing rank two as the sharp rank threshold over $\R$. All rational, interval-arithmetic, arbitrary-precision, and pure \texttt{Init}-only Lean~4.36.0 verification artifacts are publicly archived.
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+Let $\Hp$ denote the cone of $n \times n$ Hermitian positive semidefinite matrices over $\C$, and let $\Sp \subset \Hp$ denote the subcone of real symmetric positive semidefinite matrices. The permanent of $A = (a_{ij}) \in \C^{n\times n}$ is defined by $\per(A) := \sum_{\sigma \in S_n} \prod_{i=1}^n a_{i,\sigma(i)}$, with the standard convention that the permanent of an empty ($0 \times 0$) matrix equals $1$. By Marcus's theorem~\cite{Marcus1964}, $\per(A) \ge 0$ for every $A \in \Hp$, and by Marcus and Newman~\cite{MarcusNewman1962} and Lieb~\cite{Lieb1966}, permanent inequalities on $\Hp$ exhibit deep multilinear structure while defying naive analogies with determinants.
+
+For any $A \in \Hp$ with $n \ge 2$, let $B := A(1|1) \in \mathcal{H}_{n-1}^+$ be the principal submatrix obtained by deleting row~$1$ and column~$1$ of $A$, and for each $k \in \{2,\dots,n\}$ let $B_{kk} := A(\{1,k\}|\{1,k\}) \in \mathcal{H}_{n-2}^+$ be the principal submatrix obtained by deleting rows and columns $1$ and $k$ of $A$ (following Zhang's indexing of $B$ by $\{2,\dots,n\}$). Define the linear Drury functional
+\[
+L(A) := \sum_{k=2}^n |a_{1k}|^2 \per(B_{kk}).
+\]
+In his 2016 survey~\cite{Zhang2016} (see also the preprint \texttt{arXiv:1608.02844v1}, August~2016, Equations~(19) and~(20), labeled \texttt{Drury1} and \texttt{Drury2}), Fuzhen Zhang reported the following conjecture due to Stephen~W.~Drury~\cite{Drury2016priv}: for every $A \in \Hp$,
+\begin{equation}\label{eq:drury-quad}
+\bigl(a_{11}\per(B)\bigr)^2 + \left(\sum_{k=2}^n |a_{1k}|^2 \per(B_{kk})\right)^2 \le \bigl(\per(A)\bigr)^2.
+\end{equation}
+Zhang noted that \eqref{eq:drury-quad} implies the Chollet conjecture~\cite{Chollet1982} and has two immediate consequences: the classical Marcus inequality $a_{11}\per(B) \le \per(A)$, and the linear inequality
+\begin{equation}\label{eq:drury-lin}
+L(A) = \sum_{k=2}^n |a_{1k}|^2 \per(B_{kk}) \le \per(A),
+\end{equation}
+explicitly observing verbatim that \eqref{eq:drury-lin} ``itself is an interesting open problem.''
+
+The stronger quadratic conjecture~\eqref{eq:drury-quad} was disproved over $\C$ by George Hutchinson~\cite{Hutchinson2017} via a $4 \times 4$ complex correlation matrix, and over $\R$ by Logan Chalmers~\cite{Chalmers2026} via an $8 \times 8$ real integer rank-three positive semidefinite matrix (yielding real counterexamples to~\eqref{eq:drury-quad} for all $n \ge 8$ by direct sum with identity matrices). Because~\eqref{eq:drury-quad} squares and adds $a_{11}\per(B)$ and $L(A)$, counterexamples to~\eqref{eq:drury-quad} typically satisfy $L(A) < \per(A)$ and do not settle~\eqref{eq:drury-lin}. Indeed, the linear conjecture~\eqref{eq:drury-lin} remained open over both $\C$ and $\R$.
+
+To quantify the sharp behavior of~\eqref{eq:drury-lin}, define the Drury ratio $R(A) := L(A)/\per(A)$ whenever $\per(A) > 0$, and the extremal constants
+\[
+\Gamma_n^{\C} := \sup_{\substack{A \in \Hp \\ \per(A) > 0}} \frac{L(A)}{\per(A)}, \qquad
+\Gamma_n^{\R} := \sup_{\substack{A \in \Sp \\ \per(A) > 0}} \frac{L(A)}{\per(A)}.
+\]
+The purpose of this paper is to give a complete, unified resolution of Drury's linear permanent conjecture~\eqref{eq:drury-lin} over both $\C$ and $\R$. Our five main theorems establish the exact small-dimension theory, an all-dimension real rank-two spectral barrier, an all-$n \ge 15$ complex rank-two refutation, unconditional logarithmic unboundedness $\Gamma_n^{\C} = \Omega(\log n)$, and an all-$n \ge 73$ real rank-three refutation with integer witnesses.
+
+\begin{theorem}[Small dimensions, variational formula, rank one, nonnegative cone, and Lieb bound]\label{thm:basic}
+Let $n \ge 2$ and write $A = \begin{pmatrix} a_{11} & v^* \\ v & B \end{pmatrix} \in \Hp$, where $v \in \C^{n-1}$ is indexed by $\{2,\dots,n\}$ so that $a_{k1} = v_k$ and $a_{1k} = \overline{v_k}$.
+\begin{enumerate}
+\item[(a)] Define the $(n-1)\times(n-1)$ permanental adjugate matrix $P(B)$ by $P(B)_{kj} := \per(B(j|k))$ for $k,j \in \{2,\dots,n\}$, and let $D(B) := \diag(\per(B_{kk}))_{k=2}^n$. Then $P(B) \in \mathcal{H}_{n-1}^+$, $\per(A) = a_{11}\per(B) + v^* P(B) v$, and for every fixed $B \succ 0$,
+\[
+\sup_{\substack{A \in \Hp,\; A(1|1) = B \\ \per(A) > 0}} R(A)
+= \lambda_{\max}\!\Bigl(\bigl(\per(B)\,B^{-1} + P(B)\bigr)^{-1} D(B)\Bigr).
+\]
+\item[(b)] For $n \in \{2,3\}$, every $A \in \Hp$ satisfies $2 L(A) \le \per(A)$, and the constant $1/2$ is sharp over $\R$:
+\[
+\Gamma_2^{\C} = \Gamma_2^{\R} = \Gamma_3^{\C} = \Gamma_3^{\R} = \frac{1}{2}.
+\]
+\item[(c)] Every rank-one matrix $A = u u^* \in \Hp$ satisfies $L(A) = \frac{1}{n}\per(A)$. Every Hermitian matrix $A$ with nonnegative entries satisfies $L(A) \le \per(A)$.
+\item[(d)] For every $n \ge 2$ and every $A \in \Hp$, $L(A) \le \frac{n-1}{2}\per(A)$, hence $\Gamma_n^{\C} \le \frac{n-1}{2}$. Moreover, the sequences $(\Gamma_n^{\C})_{n\ge 2}$ and $(\Gamma_n^{\R})_{n\ge 2}$ are monotonically nondecreasing.
+\end{enumerate}
+\end{theorem}
+
+In sharp contrast to the complex case, Drury's linear conjecture holds with a uniform strict spectral margin for every real positive semidefinite matrix of rank at most two in every dimension $n \ge 2$. Define the infinite real symmetric matrix $M_\infty$ indexed by $a,b \in \N_0 := \{0,1,2,\dots\}$ by
+\begin{equation}\label{eq:Minf}
+(M_\infty)_{a,b} :=
+\begin{cases}
+0, & a = b = 0,\\
+\dfrac{1}{a+1}, & a = b \ge 1,\\
+-\dfrac{|a-b|}{2}\,\dfrac{\bigl(\frac{a+b}{2}-1\bigr)!}{\sqrt{(a+1)!\,(b+1)!}}, & a \ne b \text{ and } a \equiv b \pmod{2},\\
+0, & a \not\equiv b \pmod{2}.
+\end{cases}
+\end{equation}
+
+\begin{theorem}[All-dimension real rank-two validity and Christoffel-Darboux spectral barrier]\label{thm:real-rank2}
+The matrix $M_\infty$ defines a bounded self-adjoint operator on $\ell^2(\N_0)$ whose even-index and odd-index blocks decouple. For every $n \ge 2$ and every real symmetric positive semidefinite matrix $A \in \Sp$ with $\rank(A) \le 2$,
+\[
+L(A) \le \lambda_{\max}(M_\infty)\,\per(A) < \per(A).
+\]
+More precisely:
+\begin{enumerate}
+\item[(a)] An elementary hand-auditable weighted Schur test proves $\|M_\infty\|_{\ell^2\to\ell^2} < 0.8954 < \frac{9}{10} < 1$.
+\item[(b)] Rigorous interval-arithmetic block $LDL^T$ factorization with a diagonal Schur complement bound certifies
+\[
+0.613936 < \lambda_{\max}(M_\infty) < 0.613940.
+\]
+\item[(c)] Conversely, explicit real rank-two matrices achieve the asymptotic lower bound
+\[
+\sup_{n \ge 2}\;\sup_{\substack{A \in \Sp,\; \rank(A)\le 2 \\ \per(A) > 0}} R(A) \ge \frac{1+\sqrt{7}}{6} = 0.6076252185\dots
+\]
+\end{enumerate}
+\end{theorem}
+
+Over $\C$, the real hyperbolic cone constraint disappears, and rank two already suffices both to refute~\eqref{eq:drury-lin} for every $n \ge 15$ and to drive $\Gamma_n^{\C}$ to infinity logarithmically in $n$.
+
+\begin{theorem}[Unconditional complex rank-two refutation for all $n \ge 15$]\label{thm:complex-refute}
+Drury's linear permanent conjecture~\eqref{eq:drury-lin} is false over $\C$ at rank two for every $n \ge 15$. Specifically:
+\begin{enumerate}
+\item[(a)] For each $n = m + 1 \ge 15$, let $A_{n,7} := X^* X \in \Hp$ where $X \in \C^{2\times n}$ has column~$1$ equal to $(1,0)^T$, columns $2,\dots,8$ equal to $(\sqrt{m/7}\,e^{2\pi i(j-1)/7},\,1)^T$ ($j=1,\dots,7$), and columns $9,\dots,n$ equal to $(0,1)^T$. Then $\rank(A_{n,7}) = 2$ and $L(A_{n,7}) > \per(A_{n,7})$ for every integer $n \ge 15$, with $\lim_{n\to\infty} R(A_{n,7}) = 1.1672730513\dots$
+\item[(b)] At $n = 15$ ($m = 14$, $R^2 = 2$),
+\begin{align*}
+\per(A_{15,7}) &= 113{,}189{,}529{,}600, \qquad
+L(A_{15,7}) = 114{,}869{,}422{,}080,\\
+\frac{L(A_{15,7})}{\per(A_{15,7})} &= \frac{8479}{8355} = 1.0148414123\dots > 1.
+\end{align*}
+\item[(c)] Using $4$th roots of unity with $m = 131$ and $R = 6$, the rank-two Hermitian positive semidefinite matrix $A_{132}^{\Z[i]} \in \Z[i]^{132\times 132}$ has exact Gaussian-integer entries and satisfies $R(A_{132}^{\Z[i]}) = 1.0000747711\dots > 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Unconditional logarithmic unboundedness over $\C$]\label{thm:unbounded}
+The complex extremal constants satisfy $\Gamma_n^{\C} = \Omega(\log n)$ as $n \to \infty$. More explicitly:
+\begin{enumerate}
+\item[(a)] For every integer $M \ge 1$, setting $K_M := 4(2^M - 1)$, $m_M := K_M^2$, and $n_M := m_M + 1 = 16(2^M - 1)^2 + 1$, there exists an explicit rank-two matrix $A_{f_M, m_M} \in \mathcal{H}_{n_M}^+$ constructed from $M$ dyadic circles of roots of unity such that
+\[
+\Gamma_{n_M}^{\C} \ge R(A_{f_M, m_M}) \ge \frac{M}{50\,e^{9/4}} > \frac{M}{475}.
+\]
+\item[(b)] Consequently, by direct-sum monotonicity, for every integer $n \ge 64$,
+\[
+\Gamma_n^{\C} \ge \frac{1}{50\,e^{9/4}}\left\lfloor \frac{1}{2}\log_2\!\left(\frac{n}{16}\right)\right\rfloor > \frac{1}{475}\left\lfloor \frac{1}{2}\log_2\!\left(\frac{n}{16}\right)\right\rfloor.
+\]
+\end{enumerate}
+\end{theorem}
+
+Finally, combining Theorem~\ref{thm:real-rank2} with an explicit three-dimensional real Gram configuration settles the real conjecture negatively and identifies rank two as the exact sharp rank threshold over $\R$.
+
+\begin{theorem}[Unconditional real rank-three refutation for all $n \ge 73$ and sharp real rank threshold]\label{thm:real-refute}
+Drury's linear permanent conjecture~\eqref{eq:drury-lin} is false over $\R$ at rank three for every $n \ge 73$. Let $\mathcal{P}_7 := \{(35,7),(33,21),(30,34),(25,45),(19,54),(12,61),(4,64)\}$ and $D := 10$. For each $n = m+1 \ge 73$, let $\lambda := \sqrt{m/72}$ and define $A_n^{\R} := X_n^T X_n \in \Sp$ where $X_n \in \R^{3\times n}$ has column~$1$ equal to $(1,0,0)^T$, $28$ columns $(\pm\lambda U, \pm\lambda V, D)^T$ for $(U,V) \in \mathcal{P}_7$, and $m - 28$ columns $(0,0,D)^T$.
+\begin{enumerate}
+\item[(a)] For every integer $n \ge 73$, $\rank(A_n^{\R}) = 3$ and $L(A_n^{\R}) > \per(A_n^{\R})$, with $\lim_{n\to\infty} R(A_n^{\R}) = 1.0821284196\dots$
+\item[(b)] At $n = 73$ ($m = 72$, $\lambda = 1$), $A_{73}^{\R} \in \Z^{73\times 73}$ is an exact integer positive semidefinite matrix of rank three with $R(A_{73}^{\R}) = 1.0059169428432387\dots > 1$. Taking $A_{73}^{\R} \oplus I_{n-73}$ yields exact integer real counterexamples for every $n \ge 73$.
+\item[(c)] Together with Theorem~\ref{thm:real-rank2}, rank two is the sharp rank threshold over $\R$: inequality~\eqref{eq:drury-lin} holds unconditionally for all $A \in \Sp$ of rank at most two, and fails at rank three for all $n \ge 73$.
+\end{enumerate}
+\end{theorem}
+
+The remainder of the paper proves Theorems~\ref{thm:basic} through~\ref{thm:real-refute} in Sections~\ref{sec:basic} to~\ref{sec:real-refute}, documents the computational and Lean~4.36.0 verification architecture in Section~\ref{sec:verification}, and records complete self-contained certificate parameters in Appendix~\ref{app:certificates}.
+
+\section{Small Dimensions, Variational Formula, and Universal Bounds}\label{sec:basic}
+
+\begin{proof}[Proof of Theorem~\ref{thm:basic}]
+\textbf{(a)} Write $A = \begin{pmatrix} a_{11} & v^* \\ v & B \end{pmatrix} \in \Hp$ with $v = (v_2,\dots,v_n)^T \in \C^{n-1}$, so $a_{k1} = v_k$ and $a_{1k} = \overline{v_k}$. Expanding $\per(A)$ along row~$1$ and column~$1$ separates permutations fixing~$1$ from permutations mapping $1 \mapsto k$ and $j \mapsto 1$ ($j,k \in \{2,\dots,n\}$):
+\begin{align*}
+\per(A) &= a_{11}\per(B) + \sum_{k=2}^n \sum_{j=2}^n a_{1k} a_{j1} \per(B(j|k))\\
+&= a_{11}\per(B) + \sum_{k=2}^n \sum_{j=2}^n \overline{v_k}\, P(B)_{kj}\, v_j
+= a_{11}\per(B) + v^* P(B) v,
+\end{align*}
+where $P(B)_{kj} := \per(B(j|k))$. To verify $P(B) \in \mathcal{H}_{n-1}^+$, write $B = Y^* Y$ with columns $y_2,\dots,y_n \in \C^{n-1}$ satisfying $B_{ab} = \langle y_a, y_b \rangle := y_a^* y_b$. Equip the symmetric tensor power $\Sym^{n-2}(\C^{n-1})$ with its standard permanental inner product
+\[
+\left\langle \bigodot_{r=1}^{n-2} u_r,\; \bigodot_{r=1}^{n-2} w_r \right\rangle
+= \sum_{\tau \in S_{n-2}} \prod_{r=1}^{n-2} \langle u_r, w_{\tau(r)} \rangle,
+\]
+and set $\phi_j := \bigodot_{i \in \{2,\dots,n\}\setminus\{j\}} y_i$. Then the Gram matrix $G$ of $\{\phi_2,\dots,\phi_n\}$ has entries $G_{jk} = \langle \phi_j, \phi_k \rangle = \per(B(j|k)) = P(B)_{kj}$. Thus $G \in \mathcal{H}_{n-1}^+$, and since $P(B) = G^T = \overline{G}$ is the entrywise complex conjugate of a Hermitian positive semidefinite matrix, $P(B) \in \mathcal{H}_{n-1}^+$.
+
+Now fix $B \succ 0$. By the Schur complement characterization, $A \in \Hp$ if and only if $a_{11} \ge v^* B^{-1} v$. Since $\per(B) \ge \prod_{k=2}^n b_{kk} > 0$~\cite{Marcus1964}, minimizing $\per(A)$ over $a_{11}$ for fixed $v \ne 0$ sets $a_{11} = v^* B^{-1} v$, yielding
+\begin{align*}
+\sup_{\substack{A \in \Hp,\; A(1|1) = B \\ \per(A) > 0}} R(A)
+&= \max_{v \in \C^{n-1}\setminus\{0\}} \frac{v^* D(B) v}{v^*\bigl(\per(B)\,B^{-1} + P(B)\bigr)v}\\
+&= \lambda_{\max}\!\Bigl(\bigl(\per(B)\,B^{-1} + P(B)\bigr)^{-1} D(B)\Bigr),
+\end{align*}
+where $\per(B)B^{-1} + P(B) \succ 0$ because $\per(B)B^{-1} \succ 0$ and $P(B) \succeq 0$.
+
+\textbf{(b)} For $n = 2$, $B_{22}$ is the empty matrix with $\per(B_{22}) = 1$, and $A \in \mathcal{H}_2^+$ implies $|a_{12}|^2 \le a_{11}a_{22}$. Hence $\per(A) = a_{11}a_{22} + |a_{12}|^2 \ge 2|a_{12}|^2 = 2L(A)$, with equality at $A = \begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix} \in \mathcal{S}_2^+$.
+
+For $n = 3$, assume first that $B = \begin{pmatrix} b_{22} & b_{23} \\ \overline{b_{23}} & b_{33} \end{pmatrix} \succ 0$. Set $p := b_{22}b_{33}$, $q := |b_{23}|^2$, $s := L(A) = b_{33}|v_2|^2 + b_{22}|v_3|^2$, and $c := 2\operatorname{Re}(\overline{v_2} b_{23} v_3)$. Then $\det(B) = p - q > 0$, $\per(B) = p + q$, $v^* P(B) v = s + c$, and $v^* B^{-1} v = (s - c)/(p - q)$. Because $B \succ 0$, we have $s - c = (p - q)(v^* B^{-1} v) \ge 0$ and $a_{11} \ge (s - c)/(p - q)$. Therefore,
+\[
+\per(A) = a_{11}(p + q) + (s + c)
+\ge \frac{p + q}{p - q}(s - c) + (s + c)
+= \frac{2ps - 2qc}{p - q}
+= 2s + \frac{2q(s - c)}{p - q}
+\ge 2s = 2L(A).
+\]
+For a general (possibly singular) $A \in \mathcal{H}_3^+$, applying this inequality to $A_\varepsilon := A + \varepsilon I_3 \succ 0$ ($\varepsilon > 0$) and letting $\varepsilon \downarrow 0$ yields $2L(A) \le \per(A)$ by polynomial continuity. Sharpness $\Gamma_3^{\R} \ge 1/2$ is attained by $A = \begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix} \oplus [1] \in \mathcal{S}_3^+$, which gives $L(A) = 1$ and $\per(A) = 2$.
+
+\textbf{(c)} If $A = u u^*$ with $u \in \C^n$, then $\per(A) = n!\prod_{i=1}^n |u_i|^2$, while each term of $L(A)$ equals $|u_1|^2 |u_k|^2 (n-2)!\prod_{i \notin \{1,k\}} |u_i|^2 = (n-2)!\prod_{i=1}^n |u_i|^2$. Summing over $k = 2,\dots,n$ gives $L(A) = (n-1)!\prod_{i=1}^n |u_i|^2 = \frac{1}{n}\per(A)$. If $A$ is Hermitian with $a_{ij} \ge 0$ for all $i,j$, then every permutation in the definition of $\per(A)$ contributes a nonnegative product, while $L(A)$ sums the subset of permutations containing a $2$-cycle $(1\;k)$, so $L(A) \le \per(A)$ immediately.
+
+\textbf{(d)} For any $A \in \Hp$ and each $k \in \{2,\dots,n\}$, partitioning $\{1,\dots,n\}$ into $\{1,k\}$ and $\{2,\dots,n\}\setminus\{k\}$ and applying Lieb's permanent supermultiplicativity theorem~\cite{Lieb1966} together with $a_{11}a_{kk} \ge |a_{1k}|^2$ gives
+\[
+\per(A) \ge \per\!\begin{pmatrix} a_{11} & a_{1k} \\ \overline{a_{1k}} & a_{kk} \end{pmatrix} \per(B_{kk})
+= \bigl(a_{11}a_{kk} + |a_{1k}|^2\bigr)\per(B_{kk}) \ge 2|a_{1k}|^2 \per(B_{kk}).
+\]
+Summing over $k = 2,\dots,n$ yields $2L(A) \le (n-1)\per(A)$, hence $\Gamma_n^{\C} \le (n-1)/2$. Finally, for any $A \in \Hp$ (respectively $\Sp$) with $\per(A) > 0$, the direct sum $\widetilde{A} := A \oplus [1] \in \mathcal{H}_{n+1}^+$ (respectively $\mathcal{S}_{n+1}^+$) satisfies $\widetilde{a}_{1,n+1} = 0$, $\per(\widetilde{B}_{kk}) = \per(B_{kk})$ for $2 \le k \le n$, and $\per(\widetilde{A}) = \per(A)$, so $R(\widetilde{A}) = R(A)$ and $\Gamma_n^{\C} \le \Gamma_{n+1}^{\C}$, $\Gamma_n^{\R} \le \Gamma_{n+1}^{\R}$.
+\end{proof}
+
+\section{All-Dimension Real Rank-Two Spectral Barrier}\label{sec:real-rank2}
+
+We prove Theorem~\ref{thm:real-rank2} in four steps: exact rank-two permanent reduction via elementary symmetric polynomials, a Christoffel-Darboux identity transforming $L(A)$ into a quadratic form $u^T M_m u$, a Gamma-integral correlation factorization showing $\lambda_{\max}(M_m) \le \lambda_{\max}(M_\infty)$, and both an elementary hand-auditable Schur test and a sharp interval-arithmetic $LDL^T$ certification of $\lambda_{\max}(M_\infty)$.
+
+\begin{lemma}[Rank-two permanent and Christoffel-Darboux reduction]\label{lem:cd-reduction}
+Let $m \ge 1$, $n = m + 1$, and $z = (z_1,\dots,z_m) \in \C^m$. Form the rank-at-most-two Hermitian positive semidefinite matrix $A(z) := X^* X \in \Hp$ whose factor $X \in \C^{2\times n}$ has column~$1$ equal to $(1,0)^T$ and column $j+1$ equal to $(z_j,1)^T$ ($1 \le j \le m$). Let $e_r(z)$ denote the $r$th elementary symmetric polynomial of $z$ (with $e_0(z) = 1$ and $e_r(z) = 0$ for $r < 0$ or $r > m$), and let $z_{\setminus j} \in \C^{m-1}$ denote $z$ with $z_j$ deleted. Then:
+\begin{equation}\label{eq:rk2-per-L}
+\per(A(z)) = \sum_{r=0}^m (r+1)!\,(m-r)!\,|e_r(z)|^2, \qquad
+L(A(z)) = \sum_{q=0}^{m-1} q!\,(m-1-q)!\,\sum_{j=1}^m |z_j|^2 |e_q(z_{\setminus j})|^2.
+\end{equation}
+Moreover, when $z \in \R^m$, setting $S_q(z) := \sum_{j=1}^m z_j^2 e_q(z_{\setminus j})^2$ yields the exact identity
+\begin{equation}\label{eq:cd-sq}
+S_q(z) = (q+1)\,e_{q+1}(z)^2 - 2\sum_{t=1}^{q+1} t\, e_{q+1-t}(z)\, e_{q+1+t}(z) \qquad (0 \le q \le m-1).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The entries of $A(z)$ are $A(z)_{ab} = \overline{\alpha_a}\alpha_b + \overline{\beta_a}\beta_b$ with $\alpha = (1,z_1,\dots,z_m)$ and $\beta = (0,1,\dots,1)$. Expanding $\per(A(z)) = \sum_{\sigma \in S_n} \prod_{i=1}^n (\overline{\alpha_i}\alpha_{\sigma(i)} + \overline{\beta_i}\beta_{\sigma(i)})$ over subsets $S \subseteq \{1,\dots,n\}$ choosing the $\alpha$-term, note that $\beta_1 = 0$ forces $1 \in S$ and $1 \in S' := \sigma(S)$. Writing $S = \{1\} \cup T$ and $S' = \{1\} \cup T'$ with $T, T' \subseteq \{2,\dots,n\}$ of size $r \in \{0,\dots,m\}$, there are $(r+1)!(m-r)!$ permutations $\sigma \in S_n$ sending $S$ bijectively onto $S'$, and summing $\prod_{i \in T} \overline{z_{i-1}} \prod_{j \in T'} z_{j-1}$ over all $T,T'$ of size $r$ produces $|e_r(z)|^2$. This proves the first formula in~\eqref{eq:rk2-per-L}. Deleting rows and columns $1$ and $j+1$ gives the $(m-1)\times(m-1)$ matrix $B_{j+1,j+1}$ with entries $\overline{z_a}z_b + 1$ ($a,b \ne j$), whose analogous expansion over subsets $T, T'$ of size $q \in \{0,\dots,m-1\}$ gives $\per(B_{j+1,j+1}) = \sum_{q=0}^{m-1} q!(m-1-q)!|e_q(z_{\setminus j})|^2$. Multiplying by $|a_{1,j+1}|^2 = |z_j|^2$ and summing over $j = 1,\dots,m$ yields the second formula in~\eqref{eq:rk2-per-L}.
+
+Now assume $z \in \R^m$ and set $f(x) := \prod_{j=1}^m (1 + z_j x) = \sum_{r=0}^m e_r(z) x^r$. Then $f(x)/(1+z_j x) = \sum_{q=0}^{m-1} e_q(z_{\setminus j}) x^q$ and $f'(x) = \sum_{j=1}^m z_j f(x)/(1+z_j x)$. For indeterminates $x \ne y$, the partial-fraction identity $\frac{z_j^2}{(1+z_j x)(1+z_j y)} = \frac{z_j}{y-x}\bigl(\frac{1}{1+z_j x} - \frac{1}{1+z_j y}\bigr)$ yields the bivariate Christoffel-Darboux identity
+\[
+\sum_{j=1}^m z_j^2 \frac{f(x)}{1+z_j x}\,\frac{f(y)}{1+z_j y} = \frac{f'(x)f(y) - f(x)f'(y)}{y - x}.
+\]
+The coefficient of $x^q y^q$ on the left is $S_q(z)$. On the right, expand $f(x) = \sum_a e_a x^a$ and group unordered pairs $\{a,b\}$:
+\begin{itemize}
+\item For $a = b$, the contribution is $e_a^2 \cdot a(x^{a-1}y^a - x^a y^{a-1})/(y-x) = a e_a^2 x^{a-1}y^{a-1}$, whose $x^q y^q$ coefficient is $(q+1)e_{q+1}^2$ (at $a = q+1$).
+\item For $a < b$, the coefficient of $e_a e_b$ in $(f'(x)f(y) - f(x)f'(y))/(y-x)$ is
+\begin{align*}
+&\frac{a(x^{a-1}y^b - x^b y^{a-1}) + b(x^{b-1}y^a - x^a y^{b-1})}{y - x}\\
+&\qquad = a x^{a-1}y^{a-1}\sum_{j=0}^{b-a} x^j y^{b-a-j} - b x^a y^a \sum_{j=0}^{b-a-2} x^j y^{b-a-2-j}.
+\end{align*}
+The monomial $x^q y^q$ appears if and only if $a + b = 2q + 2$; writing $a = q + 1 - t$ and $b = q + 1 + t$ with $1 \le t \le q+1$, it occurs once in the first sum ($j = t$) with coefficient $+a$ and once in the second sum ($j = t - 1$) with coefficient $-b$, giving $(a - b)e_a e_b = -2t\, e_{q+1-t} e_{q+1+t}$.
+\end{itemize}
+Summing over $t = 1,\dots,q+1$ establishes~\eqref{eq:cd-sq}.
+\end{proof}
+
+\begin{lemma}[Gamma-integral correlation factorization and Schur comparison]\label{lem:gamma-schur}
+For each integer $m \ge 1$, define the $(m+1)\times(m+1)$ real symmetric matrix $M_m$ indexed by $a,b \in \{0,\dots,m\}$ by
+\[
+(M_m)_{a,b} := (M_\infty)_{a,b}\,(H_m)_{a,b}, \qquad
+(H_m)_{a,b} := \frac{\Gamma\!\bigl(m - \frac{a+b}{2} + 1\bigr)}{\sqrt{(m-a)!\,(m-b)!}}.
+\]
+Then:
+\begin{enumerate}
+\item[(a)] For every $z \in \R^m$, setting $u_r := \sqrt{(r+1)!(m-r)!}\,e_r(z)$ ($0 \le r \le m$) gives $\per(A(z)) = \|u\|_2^2$ and $L(A(z)) = u^T M_m u$.
+\item[(b)] The matrix $H_m$ is a real symmetric positive semidefinite correlation matrix (all diagonal entries equal to~$1$). Consequently, whenever $M_\infty$ is bounded on $\ell^2(\N_0)$, every $m \ge 1$ satisfies
+\[
+\lambda_{\max}(M_m) \le \lambda_{\max}(M_\infty^{(m)}) \le \lambda_{\max}(M_\infty),
+\]
+where $M_\infty^{(m)}$ denotes the leading $(m+1)\times(m+1)$ principal submatrix of $M_\infty$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\textbf{(a)} Substitute~\eqref{eq:cd-sq} into~\eqref{eq:rk2-per-L} and set $e_r(z) = u_r / \sqrt{(r+1)!(m-r)!}$. For diagonal terms $a = b = r \ge 1$ (from $q = r - 1$), the coefficient of $u_r^2$ is $(r-1)!(m-r)!\,r / [(r+1)!(m-r)!] = 1/(r+1) = (M_\infty)_{r,r}(H_m)_{r,r}$, while $u_0^2$ has coefficient $0$. For off-diagonal pairs $a < b$ with $a \equiv b \pmod{2}$, write $p := (a+b)/2 = q + 1 \in \{1,\dots,m\}$ and $t := (b-a)/2 \ge 1$; the unordered pair $\{a,b\}$ contributes $-2t(p-1)!(m-p)! e_a e_b$, so each symmetric entry $(M_m)_{a,b} = (M_m)_{b,a}$ equals
+\[
+-\frac{|a-b|}{2}\,\frac{(p-1)!\,(m-p)!}{\sqrt{(a+1)!(m-a)!(b+1)!(m-b)!}}
+= (M_\infty)_{a,b}\,\frac{(m-p)!}{\sqrt{(m-a)!(m-b)!}}
+= (M_\infty)_{a,b}\,(H_m)_{a,b}.
+\]
+Entries with $a \not\equiv b \pmod{2}$ vanish identically in both $M_m$ and $M_\infty$.
+
+\textbf{(b)} Define functions $\psi_0,\dots,\psi_m \in L^2((0,\infty), dt)$ by $\psi_a(t) := t^{(m-a)/2} e^{-t/2}/\sqrt{(m-a)!}$. By Euler's Gamma integral $\Gamma(s) = \int_0^\infty t^{s-1} e^{-t}\,dt$,
+\[
+\langle \psi_a, \psi_b \rangle_{L^2(0,\infty)}
+= \frac{1}{\sqrt{(m-a)!\,(m-b)!}} \int_0^\infty t^{m - \frac{a+b}{2}} e^{-t}\,dt
+= \frac{\Gamma\!\bigl(m - \frac{a+b}{2} + 1\bigr)}{\sqrt{(m-a)!\,(m-b)!}}
+= (H_m)_{a,b}.
+\]
+Thus $H_m$ is a Gram matrix in $L^2(0,\infty)$, hence $H_m \succeq 0$, with $(H_m)_{a,a} = 1$ for every $a$. Letting $\lambda := \lambda_{\max}(M_\infty)$, we have $\lambda I_{m+1} - M_\infty^{(m)} \succeq 0$ and $H_m \succeq 0$. By Schur's product theorem and $I_{m+1} \circ H_m = I_{m+1}$,
+\[
+\lambda I_{m+1} - M_m = \bigl(\lambda I_{m+1} - M_\infty^{(m)}\bigr) \circ H_m \succeq 0,
+\]
+so $\lambda_{\max}(M_m) \le \lambda_{\max}(M_\infty^{(m)}) \le \lambda_{\max}(M_\infty)$.
+\end{proof}
+
+Next we establish explicit geometric and closed-form row-sum bounds for $M_\infty$.
+
+\begin{lemma}[Tail decay and closed-form row-sum bounds for $M_\infty$]\label{lem:tail}
+For every $a \in \N_0$ and integer $t \ge 1$, set $c(a,t) := |(M_\infty)_{a,a+2t}|$.
+\begin{enumerate}
+\item[(a)] Whenever $t \ge \max(8, a+2)$, we have $c(a, t+1)/c(a,t) \le 3/4$. Consequently, for every integer $T \ge \max(8, a+2)$,
+\[
+\sum_{t=T}^{\infty} c(a, t) \le 4\,c(a, T).
+\]
+\item[(b)] For every integer $a \ge 6$, the absolute row sum of $M_\infty$ satisfies
+\begin{equation}\label{eq:row-closed}
+\sum_{b=0}^{\infty} |(M_\infty)_{a,b}| \le \frac{1}{a+1} + U(a) + D(a),
+\end{equation}
+where
+\begin{align*}
+U(a) &:= \frac{3a + \sqrt{3a/e}}{(a+1)^2} + \frac{e^{-(a+1)/6}}{\sqrt{2}\,(a+1)(1 - e^{-1/6})},\\
+D(a) &:= \frac{a + \sqrt{a/e}}{\frac{2}{3\sqrt{3}}\,a^2} + \frac{\frac{a}{6} + 1}{\sqrt{a+1}}\,e^{-a/18}.
+\end{align*}
+Moreover, the right-hand side $B(a) := \frac{1}{a+1} + U(a) + D(a)$ is strictly decreasing for all $a \ge 30$, with $B(30) < 0.4325 < 44/100$ and $B(50) < 0.2179 < 22/100$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\textbf{(a)} Direct substitution into~\eqref{eq:Minf} gives
+\[
+\frac{c(a,t+1)}{c(a,t)} = \frac{t+1}{t}\,\frac{a+t}{\sqrt{(a+2t+2)(a+2t+3)}}.
+\]
+When $t \ge 8$, we have $(t+1)/t \le 9/8$. When $t \ge a + 2$, we have $3(a+t) \le 2(a+2t+2) < 2(a+2t+3)$, so $(a+t)/\sqrt{(a+2t+2)(a+2t+3)} \le 2/3$. Multiplying yields $c(a,t+1)/c(a,t) \le \frac{9}{8}\cdot\frac{2}{3} = \frac{3}{4}$, and summing the geometric series gives $\sum_{t=T}^\infty c(a,t) \le \frac{1}{1 - 3/4} c(a,T) = 4c(a,T)$.
+
+\textbf{(b)} For the upward sum ($b = a + 2t$, $t \ge 1$), the exact factorial identity
+\[
+\frac{((a+t-1)!)^2}{(a+1)!\,(a+2t+1)!}
+= \frac{1}{(a+t)^2(a+t+1)^2}\prod_{j=1}^t \left(1 - \frac{t}{a+t+1+j}\right)
+\]
+combined with $1 - x \le e^{-x}$ and Jensen's inequality on the convex function $x \mapsto 1/x$ gives
+\[
+c(a,t) \le \frac{t}{(a+t)(a+t+1)}\exp\!\left(-\frac{t^2}{2a + 3t + 3}\right).
+\]
+For $1 \le t \le a$ and $a \ge 6$, we have $2a + 3t + 3 \le 5a + 3 < 6a$ and $(a+t)(a+t+1) \ge (a+1)^2$, so $c(a,t) \le \frac{t}{(a+1)^2}e^{-t^2/(6a)}$. Since $u \mapsto u e^{-u^2/(6a)}$ is unimodal on $[0,\infty)$ with maximum $\sqrt{3a/e}$,
+\[
+\sum_{t=1}^a c(a,t) \le \frac{1}{(a+1)^2}\left(\int_0^\infty u e^{-u^2/(6a)}\,du + \sqrt{\frac{3a}{e}}\right) = \frac{3a + \sqrt{3a/e}}{(a+1)^2}.
+\]
+For $t \ge a + 1$, we have $2a + 3t + 3 \le 5t + 1 < 6t$, $t/(a+t) < 1$, and $a+t+1 \ge 2(a+1) > \sqrt{2}(a+1)$, whence
+\[
+\sum_{t=a+1}^\infty c(a,t) \le \frac{1}{\sqrt{2}(a+1)}\sum_{t=a+1}^\infty e^{-t/6}
+= \frac{e^{-(a+1)/6}}{\sqrt{2}(a+1)(1 - e^{-1/6})}.
+\]
+Adding the two ranges bounds $\sum_{t=1}^\infty c(a,t) \le U(a)$.
+
+For the downward sum ($b = a - 2t$, $1 \le t \le \lfloor a/2 \rfloor$), the same identity with $a$ and $b$ swapped yields
+\begin{align*}
+|(M_\infty)_{a,a-2t}|
+&= \frac{t}{(a-t)(a-t+1)}\sqrt{\prod_{j=1}^t \left(1 - \frac{t}{a-t+1+j}\right)}\\
+&\le \frac{t}{(a-t)(a-t+1)}\exp\!\left(-\frac{t^2}{2(a+1)}\right).
+\end{align*}
+For $1 \le t \le a/3$, we have $(a-t)(a-t+1) > \frac{4}{9}a^2$ and $\frac{t^2}{2(a+1)} = \frac{t^2}{2a} - \frac{t^2}{2a(a+1)} \ge \frac{t^2}{2a} - \frac{1}{18}$. Since $\frac{4}{9}e^{-1/18} > 0.420 > 0.385 > \frac{2}{3\sqrt{3}}$, every $1 \le t \le a/3$ satisfies $|(M_\infty)_{a,a-2t}| \le \frac{t}{\frac{2}{3\sqrt{3}}a^2}e^{-t^2/(2a)}$, and the unimodal integral bound gives
+\[
+\sum_{1 \le t \le \lfloor a/3 \rfloor} |(M_\infty)_{a,a-2t}|
+\le \frac{1}{\frac{2}{3\sqrt{3}}a^2}\left(\int_0^\infty u e^{-u^2/(2a)}\,du + \sqrt{\frac{a}{e}}\right)
+= \frac{a + \sqrt{a/e}}{\frac{2}{3\sqrt{3}}a^2}.
+\]
+For $a/3 < t \le \lfloor a/2 \rfloor$, there are at most $\frac{a}{6} + 1$ integers $t$. Using $t \le a - t$ and $(a-2t+1)! \ge (a-2t)!$, we have
+\begin{align*}
+|(M_\infty)_{a,a-2t}|
+&= \frac{t}{a-t}\frac{(a-t)!}{\sqrt{(a+1)!(a-2t+1)!}}\\
+&\le \frac{1}{\sqrt{a+1}}\sqrt{\prod_{j=1}^t \left(1 - \frac{t}{a-t+j}\right)}
+\le \frac{e^{-t^2/(2a)}}{\sqrt{a+1}} < \frac{e^{-a/18}}{\sqrt{a+1}},
+\end{align*}
+so summing over $a/3 < t \le \lfloor a/2 \rfloor$ yields at most $\frac{\frac{a}{6}+1}{\sqrt{a+1}}e^{-a/18}$. Adding the two ranges bounds $\sum_{1 \le t \le \lfloor a/2 \rfloor} |(M_\infty)_{a,a-2t}| \le D(a)$ and proves~\eqref{eq:row-closed}.
+
+Finally, every term of $B(a)$ is strictly decreasing for $a \ge 30$: this is immediate for $\frac{1}{a+1}$, $U(a)$, and the first term of $D(a)$, while $\frac{d}{da}\bigl[\ln(a+6) - \frac{1}{2}\ln(a+1) - \frac{a}{18}\bigr] = \frac{1}{a+6} - \frac{1}{2(a+1)} - \frac{1}{18} < \frac{1}{36} - \frac{1}{18} < 0$. Interval evaluation gives $B(30) \in (0.432476, 0.432477)$ and $B(50) \in (0.217831, 0.217832)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:real-rank2}]
+First we reduce an arbitrary real rank-at-most-two matrix $A \in \Sp$ ($n = m+1 \ge 2$) to the normalized form $A(z)$ of Lemma~\ref{lem:cd-reduction}. Factor $A = X^T X$ with $X = [w_1,\dots,w_n] \in \R^{2\times n}$. If $w_1 = 0$, then $L(A) = 0 \le \lambda_{\max}(M_\infty)\per(A)$ trivially. Otherwise, by an orthogonal rotation of $\R^2$ (leaving $A = X^T X$ invariant) and positive rescaling of $w_1$ (scaling both $L(A)$ and $\per(A)$ by $\|w_1\|^2 > 0$), assume $w_1 = (1,0)^T$ and $w_{j+1} = (a_j, b_j)^T$ ($1 \le j \le m$). If every $b_j \ne 0$, rescaling column $j+1$ by $1/b_j$ multiplies both $L(A)$ and $\per(A)$ by $\prod_{j=1}^m b_j^{-2} > 0$ and reduces $A$ to $A(z)$ with $z_j = a_j/b_j \in \R$. By Lemmas~\ref{lem:cd-reduction} and~\ref{lem:gamma-schur},
+\[
+L(A(z)) = u^T M_m u \le \lambda_{\max}(M_m)\|u\|_2^2 \le \lambda_{\max}(M_\infty)\per(A(z)).
+\]
+If some $b_j = 0$, replacing each vanishing $b_j$ by $\varepsilon > 0$ yields a real rank-at-most-two curve $A_\varepsilon \in \Sp$ satisfying $L(A_\varepsilon) \le \lambda_{\max}(M_\infty)\per(A_\varepsilon)$, and letting $\varepsilon \downarrow 0$ yields $L(A) \le \lambda_{\max}(M_\infty)\per(A)$ by polynomial continuity (covering also $\per(A) = 0$).
+
+\textbf{(a) Elementary weighted Schur test.} Choose positive weights $w_2 := 5/4$ and $w_a := 1$ for all $a \ne 2$. By the symmetric Schur test, $\|M_\infty\|_{\ell^2\to\ell^2} \le \sup_{a \ge 0} \frac{1}{w_a}\sum_{b=0}^\infty |(M_\infty)_{a,b}| w_b$. For every $a \ge 30$, Lemma~\ref{lem:tail}(b) gives
+\[
+\frac{1}{w_a}\sum_{b=0}^\infty |(M_\infty)_{a,b}| w_b
+= \sum_{b=0}^\infty |(M_\infty)_{a,b}| + \frac{1}{4}|(M_\infty)_{a,2}|
+\le \frac{5}{4} B(30) < \frac{5}{4} \cdot 0.44 = 0.55 < \frac{9}{10}.
+\]
+For each $0 \le a \le 29$, splitting the upward sum at $T(a) := \max(8, a+2)$ and applying Lemma~\ref{lem:tail}(a) gives a finite computable upper bound
+\[
+\frac{1}{w_a}\!\left(\sum_{b < a + 2T(a)} |(M_\infty)_{a,b}| w_b + 4\,c(a, T(a))\right).
+\]
+Evaluating these $30$ finite sums in interval arithmetic yields a maximum of $0.895355\dots < 0.8954 < 9/10 < 1$ (attained at $a = 1$), proving both boundedness of $M_\infty$ on $\ell^2(\N_0)$ and $\|M_\infty\|_{\ell^2\to\ell^2} < 9/10 < 1$.
+
+\textbf{(b) Certified sharp spectral barrier.} Since $(M_\infty)_{a,b} = 0$ whenever $a \not\equiv b \pmod{2}$, $M_\infty$ decomposes orthogonally into its even-index block $M^{\mathrm{even}}$ ($a = 2i$) and odd-index block $M^{\mathrm{odd}}$ ($a = 2i+1$). For each block $E \in \{M^{\mathrm{even}}, M^{\mathrm{odd}}\}$, partition $E = \begin{pmatrix} A & B \\ B^T & C \end{pmatrix}$ with $A \in \R^{K\times K}$ ($K = 25$). Every row of $C$ lies at original index $a \ge 2K = 50$, so by Lemma~\ref{lem:tail}(b) and the unweighted Schur test, $\|C\|_{\ell^2\to\ell^2} \le C_{\mathrm{ub}} := 22/100$. Set $\lambda_{\mathrm{ub}} := 61394/100000 = 0.61394 > C_{\mathrm{ub}}$; then $\lambda_{\mathrm{ub}} I - C \succeq (\lambda_{\mathrm{ub}} - C_{\mathrm{ub}})I \succ 0$. For every $u \in \R^K$, Cauchy-Schwarz yields
+\begin{align*}
+u^T B B^T u
+&= \sum_{j=K}^\infty \left(\sum_{i=0}^{K-1} B_{i,j} u_i\right)^2\\
+&\le \sum_{j=K}^\infty \left(\sum_{r=0}^{K-1} |B_{r,j}|\right)\left(\sum_{i=0}^{K-1} |B_{i,j}| u_i^2\right)
+\le C_{\mathrm{ub}} \sum_{i=0}^{K-1} \left(\sum_{j=K}^\infty |B_{i,j}|\right) u_i^2,
+\end{align*}
+because each $\sum_{r=0}^{K-1} |B_{r,j}|$ is a sub-sum of row $2j \ge 50$ (or $2j+1 \ge 51$) of $|M_\infty|$, hence at most $C_{\mathrm{ub}}$. Bounding each $\sum_{j=K}^\infty |B_{i,j}| \le \rho_i$ by summing $K \le j < 150$ explicitly and adding the geometric tail $4 c(a, 150 - i)$ via Lemma~\ref{lem:tail}(a) (since $150 - i \ge 126 \ge \max(8, a+2)$ for all $0 \le i < 25$), the Schur complement condition $\lambda_{\mathrm{ub}} I - E \succ 0$ follows from strict positive definiteness of the finite $25 \times 25$ matrix
+\[
+S_E := \lambda_{\mathrm{ub}} I_{25} - A - \frac{C_{\mathrm{ub}}}{\lambda_{\mathrm{ub}} - C_{\mathrm{ub}}}\diag(\rho_0,\dots,\rho_{24}).
+\]
+Rigorous FLINT-Arb $LDL^T$ factorization certifies all $25$ pivots strictly positive for both blocks (minimum pivot $> 0.009135$ on $M^{\mathrm{even}}$ and $> 0.113939$ on $M^{\mathrm{odd}}$), establishing $\lambda_{\max}(M_\infty) < 0.613940$. For the lower bound, evaluating the Rayleigh quotient $v_{\mathrm{rat}}^T M^{\mathrm{even}} v_{\mathrm{rat}} / \|v_{\mathrm{rat}}\|_2^2$ on the explicit $10$-entry rational vector $v_{\mathrm{rat}}$ listed in Appendix~\ref{app:certificates} certifies $\lambda_{\max}(M_\infty) > 0.6139362969 > 0.613936$.
+
+\textbf{(c) Explicit real rank-two lower bound.} For any $m \ge 2$ and $\alpha > 0$, take $z = (\sqrt{\alpha m}, -\sqrt{\alpha m}, 0, \dots, 0) \in \R^m$. Then $e_0(z) = 1$, $e_2(z) = -\alpha m$, all other $e_r(z) = 0$, while for $j \in \{1,2\}$, $e_0(z_{\setminus j}) = 1$, $e_1(z_{\setminus j}) = \mp \sqrt{\alpha m}$, and all other $e_q(z_{\setminus j}) = 0$. By~\eqref{eq:rk2-per-L},
+\[
+\per(A(z)) = m! + 6(m-2)!\,\alpha^2 m^2, \qquad
+L(A(z)) = 2\alpha m\bigl((m-1)! + (m-2)!\,\alpha m\bigr),
+\]
+so
+\[
+R(A(z)) = \frac{2\alpha(m-1) + 2\alpha^2 m}{(m-1) + 6\alpha^2 m} \xrightarrow{m \to \infty} \frac{2\alpha + 2\alpha^2}{1 + 6\alpha^2}.
+\]
+Maximizing $g(\alpha) := (2\alpha + 2\alpha^2)/(1 + 6\alpha^2)$ over $\alpha > 0$ gives $6\alpha_*^2 - 2\alpha_* - 1 = 0$, i.e., $\alpha_* = \frac{1+\sqrt{7}}{6}$, with $g(\alpha_*) = \alpha_* = \frac{1+\sqrt{7}}{6} = 0.6076252185\dots$
+\end{proof}
+
+\begin{remark}
+The finite matrices $M_2$ and $M_3$ have exact closed-form top eigenvalues $\lambda_{\max}(M_2) = 1/2$ (matching $\Gamma_3^{\R} = 1/2$ in Theorem~\ref{thm:basic}(b)) and $\lambda_{\max}(M_3) = (1+\sqrt{5})/6 \approx 0.53934466$. Meanwhile, a $50$-digit $40\times 40$ truncation gives $\lambda_{\max}(M_\infty) = 0.61393729754793959545\dots$, narrowing the asymptotic real rank-two extremal constant to the interval $[0.607625, 0.613940]$ of width less than $0.00632$.
+\end{remark}
+
+\section{Complex Rank-Two Refutation for All \texorpdfstring{$n \ge 15$}{n >= 15}}\label{sec:complex-refute}
+
+Over $\C$, the Christoffel-Darboux identity~\eqref{eq:cd-sq} no longer governs $L(A(z))$ because~\eqref{eq:rk2-per-L} involves $|e_q(z_{\setminus j})|^2 = e_q(z_{\setminus j})\overline{e_q(z_{\setminus j})}$ rather than $e_q(z_{\setminus j})^2$. Placing roots uniformly on a circle eliminates intermediate symmetric polynomials $e_1,\dots,e_{k-1}$ in $\per(A(z))$ while keeping every term $|e_q(z_{\setminus j})|^2$ strictly positive in $L(A(z))$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:complex-refute}]
+Fix integers $k \ge 2$ and $m \ge k$, and let $R > 0$. Set $\omega := e^{2\pi i/k}$ and choose $z = (R, R\omega, \dots, R\omega^{k-1}, 0, \dots, 0) \in \C^m$, forming the rank-two matrix $A_{m+1,k}(R) := A(z) \in \mathcal{H}_{m+1}^+$ as in Lemma~\ref{lem:cd-reduction}. Its generating polynomial is
+\[
+f(x) = \prod_{j=0}^{k-1} (1 + R\omega^j x) = 1 - (-Rx)^k = 1 + (-1)^{k-1} R^k x^k,
+\]
+so $|e_0(z)|^2 = 1$, $|e_k(z)|^2 = R^{2k}$, and $e_r(z) = 0$ for all $r \notin \{0,k\}$. For each $j \in \{1,\dots,k\}$,
+\[
+\frac{f(x)}{1 + R\omega^{j-1} x} = \sum_{q=0}^{k-1} (-R\omega^{j-1} x)^q,
+\]
+so $|e_q(z_{\setminus j})|^2 = R^{2q}$ for every $0 \le q \le k-1$ (and $0$ for $q \ge k$), while $z_j = 0$ for $j > k$. Substituting into~\eqref{eq:rk2-per-L} yields exact closed forms:
+\begin{equation}\label{eq:circle-exact}
+\per(A_{m+1,k}(R)) = m! + (k+1)!\,(m-k)!\,R^{2k}, \qquad
+L(A_{m+1,k}(R)) = k \sum_{q=0}^{k-1} q!\,(m-1-q)!\,R^{2(q+1)}.
+\end{equation}
+
+\textbf{(a) All $n = m+1 \ge 15$ with $k = 7$ and $R^2 = m/7$.} Set $k = 7$ and $R = \sqrt{m/7}$ in~\eqref{eq:circle-exact}, divide both expressions by $(m-7)!$, and multiply by $7^7$:
+\[
+\frac{7^7}{(m-7)!}\bigl(L(A_{n,7}) - \per(A_{n,7})\bigr)
+= \sum_{q=0}^{6} q!\,7^{7-q}\, m^{q+1} \prod_{j=q+1}^{6}(m - j) - 7^7 \prod_{j=0}^{6}(m - j) - 8!\,m^7
+=: P_{\C}(m).
+\]
+Expanding the degree-$7$ integer polynomial $P_{\C}(m)$ around $m = 14$ by setting $m = 14 + u$ yields
+\begin{align*}
+P_{\C}(14 + u) &= 144{,}501\,u^7 + 10{,}861{,}144\,u^6 + 341{,}118{,}645\,u^5 + 5{,}742{,}956{,}702\,u^4 \\
+&\quad + 54{,}917{,}275{,}868\,u^3 + 286{,}432{,}020{,}168\,u^2 + 673{,}486{,}877{,}056\,u + 274{,}496{,}764{,}416.
+\end{align*}
+All eight integer coefficients are strictly positive, so $P_{\C}(14 + u) > 0$ for every integer $u \ge 0$, proving $L(A_{n,7}) > \per(A_{n,7})$ for every $n \ge 15$. Moreover, dividing~\eqref{eq:circle-exact} by $m!$ and taking $m \to \infty$ with $R^2 = m/7$ gives
+\[
+\lim_{n\to\infty} R(A_{n,7})
+= \frac{\sum_{q=0}^6 q!\,7^{-q}}{1 + 8!\,7^{-7}}
+= \frac{\sum_{q=0}^6 q!\,7^{7-q}}{7^7 + 8!}
+= \frac{1{,}008{,}364}{863{,}863}
+= \frac{144{,}052}{123{,}409}
+= 1.167273051398\dots
+\]
+
+\textbf{(b) Exact witness at $n = 15$.} Setting $m = 14$, $k = 7$, $R^2 = 2$ directly in~\eqref{eq:circle-exact} gives
+\begin{align*}
+\per(A_{15,7}) &= 14! + 8!\,7!\,2^7 = 87{,}178{,}291{,}200 + 26{,}011{,}238{,}400 = 113{,}189{,}529{,}600,\\
+L(A_{15,7}) &= 7\sum_{q=0}^6 q!\,(13-q)!\,2^{q+1} = 114{,}869{,}422{,}080,
+\end{align*}
+so $L(A_{15,7}) - \per(A_{15,7}) = 1{,}679{,}892{,}480 > 0$ and the reduced ratio is $L(A_{15,7})/\per(A_{15,7}) = 8479/8355 = 1.0148414123279\dots$
+
+\textbf{(c) Exact Gaussian-integer witness at $n = 132$.} Setting $k = 4$, $m = 131$, $R = 6$ ($R^2 = 36$) places the four nonzero coordinates at $\{6, 6i, -6, -6i\} \subset \Z[i]$, so $X \in \Z[i]^{2\times 132}$ and $A_{132}^{\Z[i]} = X^* X \in \Z[i]^{132\times 132}$ has exact Gaussian-integer entries. Formula~\eqref{eq:circle-exact} gives
+\[
+\frac{L(A_{132}^{\Z[i]})}{\per(A_{132}^{\Z[i]})}
+= \frac{4\sum_{q=0}^3 q!\,(130-q)!\,36^{q+1}}{131! + 5!\,127!\,36^4}
+= 1.00007477111289\dots > 1.
+\]
+\end{proof}
+
+\section{Unconditional Logarithmic Unboundedness Over \texorpdfstring{$\C$}{C}}\label{sec:unbounded}
+
+To prove Theorem~\ref{thm:unbounded}, we introduce the Bargmann-Fock Hilbert space $\F$ of entire functions $g(z) = \sum_{p=0}^\infty c_p z^p$ with norm squared
+\[
+\|g\|_{\F}^2 := \sum_{p=0}^\infty p!\,|c_p|^2 = \frac{1}{\pi}\int_{\C} |g(z)|^2 e^{-|z|^2}\,dA(z).
+\]
+For any polynomial $f(z) = \prod_{j=1}^K (1 + w_j z)$ of degree $K \ge 1$, define its Bargmann-Fock Drury functional
+\[
+\mathcal{R}(f) := \frac{\sum_{j=1}^K |w_j|^2 \left\|\dfrac{f(z)}{1 + w_j z}\right\|_{\F}^2}{\|z f(z)\|_{\F}^2}.
+\]
+
+\begin{lemma}[Finite-dimension to Bargmann-Fock comparison]\label{lem:bf-compare}
+Let $f(z) = \prod_{j=1}^K (1 + w_j z)$ have degree $K \ge 1$ ($w_j \in \C$). For any integer $m \ge K^2$, set $z = (w_1\sqrt{m}, \dots, w_K\sqrt{m}, 0, \dots, 0) \in \C^m$ and let $A_{f,m} := A(z) \in \mathcal{H}_{m+1}^+$ be the resulting rank-two Hermitian positive semidefinite matrix. Then
+\[
+R(A_{f,m}) \ge \frac{1}{2}\,\mathcal{R}(f).
+\]
+\end{lemma}
+
+\begin{proof}
+Write $f(x) = \sum_{p=0}^K c_p x^p$ and $f(x)/(1+w_j x) = \sum_{q=0}^{K-1} c_q^{(j)} x^q$. By scaling, $e_p(z) = m^{p/2} c_p$ and $e_q(z_{\setminus j}) = m^{q/2} c_q^{(j)}$ for $1 \le j \le K$. Let $m^{\underline{r}} := m(m-1)\cdots(m-r+1) = m!/(m-r)!$ denote the falling factorial. Dividing~\eqref{eq:rk2-per-L} by $m!$ gives
+\[
+\frac{\per(A_{f,m})}{m!} = \sum_{p=0}^K (p+1)!\,\frac{m^p}{m^{\underline{p}}}\,|c_p|^2, \qquad
+\frac{L(A_{f,m})}{m!} = \sum_{j=1}^K |w_j|^2 \sum_{q=0}^{K-1} q!\,\frac{m^{q+1}}{m^{\underline{q+1}}}\,|c_q^{(j)}|^2.
+\]
+For every $0 \le q \le K - 1$, $m^{\underline{q+1}} \le m^{q+1}$, so $m^{q+1}/m^{\underline{q+1}} \ge 1$ and hence
+\[
+\frac{L(A_{f,m})}{m!} \ge \sum_{j=1}^K |w_j|^2 \left\|\frac{f(z)}{1+w_j z}\right\|_{\F}^2.
+\]
+For every $0 \le p \le K$ and $m \ge K^2$, Weierstrass's product inequality gives
+\[
+\frac{m^{\underline{p}}}{m^p} = \prod_{r=0}^{p-1}\left(1 - \frac{r}{m}\right)
+\ge 1 - \sum_{r=0}^{p-1}\frac{r}{m}
+= 1 - \frac{p(p-1)}{2m}
+\ge 1 - \frac{K(K-1)}{2K^2} > \frac{1}{2},
+\]
+so $m^p/m^{\underline{p}} < 2$ and hence $\per(A_{f,m})/m! \le 2\|z f(z)\|_{\F}^2$. Dividing the two bounds gives $R(A_{f,m}) \ge \frac{1}{2}\mathcal{R}(f)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:unbounded}]
+For each integer $M \ge 1$, define dyadic circle orders $k_\ell := 4 \cdot 2^{\ell-1} = 2^{\ell+1}$ and radii $R_\ell := 2\sqrt{k_\ell}$ (so $R_\ell^2 = 4 k_\ell$) for $\ell = 1,\dots,M$, and consider the degree-$K_M$ polynomial
+\[
+f_M(z) := \prod_{\ell=1}^M \left(1 - \left(\frac{z}{R_\ell}\right)^{k_\ell}\right)
+= \prod_{\ell=1}^M \prod_{s=0}^{k_\ell - 1}\left(1 - \frac{e^{2\pi i s/k_\ell}}{R_\ell}\,z\right),
+\]
+where $K_M := \sum_{\ell=1}^M k_\ell = 4(2^M - 1)$. Its root reciprocals are $w_{\ell,s} = -e^{2\pi i s/k_\ell}/R_\ell$, satisfying $|w_{\ell,s}|^2 = R_\ell^{-2} = 1/(4 k_\ell)$.
+
+\emph{Lower bound on the Bargmann-Fock numerator.} Since $f_M(0) = 1$, the constant term of $f_M(z)/(1 + w_{\ell,s} z)$ equals $1$, so $\|f_M(z)/(1+w_{\ell,s}z)\|_{\F}^2 \ge 0!\cdot 1^2 = 1$ for every $(\ell,s)$. Summing over all $k_\ell$ roots on each of the $M$ circles yields
+\[
+\sum_{\ell=1}^M \sum_{s=0}^{k_\ell - 1} |w_{\ell,s}|^2 \left\|\frac{f_M(z)}{1 + w_{\ell,s} z}\right\|_{\F}^2
+\ge \sum_{\ell=1}^M k_\ell \cdot \frac{1}{4 k_\ell} = \frac{M}{4}.
+\]
+
+\emph{Uniform upper bound on $\|z f_M(z)\|_{\F}^2$.} Fix $z \in \C$ and write $t := |z|^2 \ge 0$. By the triangle inequality,
+\[
+|f_M(z)|^2 \le \prod_{\ell=1}^M \left(1 + \left(\frac{t}{4 k_\ell}\right)^{k_\ell/2}\right)^2.
+\]
+We claim that for every $t \ge 0$ and every $M \ge 1$,
+\begin{equation}\label{eq:dyadic-ptwise}
+|f_M(z)|^2 \le e^{9/4}\,e^{(3/5)t}.
+\end{equation}
+If $t < 2k_1 = 8$, then for every $\ell \ge 1$ we have $t/(4k_\ell) < 2^{-\ell}$, so $(t/(4k_\ell))^{k_\ell/2} < 2^{-\ell k_\ell/2} \le 2^{-2\ell \cdot 2^{\ell-1}}$; using $1 + u \le e^u$ gives $|f_M(z)|^2 \le \exp(2(1/4 + 1/256 + \cdots)) < e^{9/4} \le e^{9/4} e^{(3/5)t}$. Now assume $t \ge 8$, and let $L \ge 1$ be the unique integer such that $2 k_L \le t < 4 k_L$; write $t = s k_L$ with $s \in [2,4)$.
+\begin{itemize}
+\item For the outer shells $\ell \ge L$: at $\ell = L$, $(t/(4k_L))^{k_L/2} < 1$; for $\ell = L + r$ ($r \ge 1$), $k_\ell = 2^r k_L \ge 4\cdot 2^r$ and $t/(4k_\ell) = s/(4\cdot 2^r) < 2^{-r}$, so $(t/(4k_\ell))^{k_\ell/2} < 2^{-r k_\ell/2} \le 2^{-2 r \cdot 2^r}$. Using $1 + u \le e^u$ and $2^{-2\cdot 1\cdot 2} = 1/16$, $2^{-2\cdot 2\cdot 4} = 1/65536$, and $\sum_{r=3}^\infty 2^{-2r\cdot 2^r} < 2/2^{48}$, we obtain
+\[
+\prod_{\substack{\ell = L}}^M \left(1 + \left(\frac{t}{4 k_\ell}\right)^{k_\ell/2}\right)^2
+\le \exp\!\left(2\left(1 + \frac{1}{16} + \frac{1}{65536} + \frac{2}{2^{48}}\right)\right) < e^{9/4}.
+\]
+\item For the inner shells $1 \le \ell \le \min(M, L-1)$: write $\ell = L - j$ ($1 \le j \le L-1$), so $k_\ell = 2^{-j} k_L \ge 4$ and $t/(4k_\ell) = s\cdot 2^j/4 \ge 1$. Hence $1 + (t/(4k_\ell))^{k_\ell/2} \le 2(t/(4k_\ell))^{k_\ell/2}$, and since $4 = 2^2 \le 2^{k_\ell/2}$,
+\[
+\left(1 + \left(\frac{t}{4 k_\ell}\right)^{k_\ell/2}\right)^2
+\le 4\left(\frac{t}{4 k_\ell}\right)^{k_\ell}
+\le 2^{k_\ell/2}\left(\frac{s\cdot 2^j}{4}\right)^{k_\ell}
+= \left(\frac{s\cdot 2^j}{2\sqrt{2}}\right)^{2^{-j} k_L}.
+\]
+Because $s\cdot 2^j/(2\sqrt{2}) \ge \sqrt{2} > 1$, every logarithm is positive; extending the sum to all $j \ge 1$ and using $\sum_{j=1}^\infty 2^{-j} = 1$, $\sum_{j=1}^\infty j 2^{-j} = 2$, and $\ln u \le u/e$ (at $u = \sqrt{2}\,s$) gives
+\[
+\sum_{\ell=1}^{\min(M,L-1)} \ln\!\left(1 + \left(\frac{t}{4 k_\ell}\right)^{k_\ell/2}\right)^2
+\le k_L\left(\ln\!\left(\frac{s}{2\sqrt{2}}\right) + 2\ln 2\right)
+= t\,\frac{\ln(\sqrt{2}\,s)}{s}
+\le \frac{\sqrt{2}}{e}\,t < \frac{3}{5}\,t,
+\]
+since $\sqrt{2}/e = 0.520260\dots < 0.6$.
+\end{itemize}
+Multiplying the inner and outer products proves~\eqref{eq:dyadic-ptwise}. Integrating~\eqref{eq:dyadic-ptwise} in polar coordinates ($t = |z|^2$, $\frac{1}{\pi}dA(z) = \frac{1}{2\pi}dt\,d\theta$) yields
+\[
+\|z f_M(z)\|_{\F}^2
+= \frac{1}{\pi}\int_{\C} |z|^2 |f_M(z)|^2 e^{-|z|^2}\,dA(z)
+\le e^{9/4}\int_0^\infty t\,e^{-(2/5)t}\,dt
+= \frac{25}{4}\,e^{9/4} < 59.30 < 60.
+\]
+
+\textbf{(a)} Combining the numerator and denominator bounds gives $\mathcal{R}(f_M) \ge (M/4)/(\frac{25}{4}e^{9/4}) = M/(25 e^{9/4})$. Applying Lemma~\ref{lem:bf-compare} at $m_M = K_M^2 = 16(2^M - 1)^2$ ($n_M = m_M + 1$) yields
+\[
+\Gamma_{n_M}^{\C} \ge R(A_{f_M, m_M}) \ge \frac{1}{2}\mathcal{R}(f_M) \ge \frac{M}{50\,e^{9/4}} > \frac{M}{475},
+\]
+using $50\,e^{9/4} = 474.38679\dots < 475$.
+
+\textbf{(b)} For any integer $n \ge 64$, let $M := \lfloor \frac{1}{2}\log_2(n/16) \rfloor \ge 1$. Then $4^M \le n/16$, so $n_M = 16(2^M - 1)^2 + 1 = 16\cdot 4^M - 32\cdot 2^M + 17 < 16\cdot 4^M \le n$. By direct-sum monotonicity (Theorem~\ref{thm:basic}(d)), $\Gamma_n^{\C} \ge \Gamma_{n_M}^{\C} \ge \frac{M}{50\,e^{9/4}} > \frac{M}{475}$.
+\end{proof}
+
+\begin{remark}
+Taking $\beta = 2$ ($R_\ell^2 = 2 k_\ell$) in the same dyadic construction gives much sharper concrete ratios: exact rational evaluation of $\mathcal{R}(f_M)$ yields $0.567362$, $1.092194$, $1.597407$, $2.093917$, and $2.586314$ for $M = 1,2,3,4,5$ respectively, growing by approximately $+0.50$ per dyadic circle.
+\end{remark}
+
+\section{Real Rank-Three Refutation for All \texorpdfstring{$n \ge 73$}{n >= 73}}\label{sec:real-refute}
+
+By Theorem~\ref{thm:real-rank2}, no real positive semidefinite counterexample can have rank two. At rank three, however, a three-dimensional real Gram matrix can realize an approximate circle of points in the $(x,y)$-plane while keeping the third coordinate constant, emulating the complex roots-of-unity mechanism over $\R$.
+
+\begin{lemma}[Rank-three real permanent formula]\label{lem:rank3-formula}
+Let $m \ge k \ge 1$, $n = m + 1$, $D > 0$, and let $\{(a_j, b_j)\}_{j=1}^k \subset \R^2$. Form $A := X^T X \in \Sp$ where $X \in \R^{3\times n}$ has column~$1$ equal to $(1,0,0)^T$, columns $2,\dots,k+1$ equal to $(a_j, b_j, D)^T$, and columns $k+2,\dots,n$ equal to $(0,0,D)^T$. Define the bivariate polynomial
+\[
+F(X,Y) := \prod_{j=1}^k (D + a_j X + b_j Y) = \sum_{p+q \le k} C_{p,q}\,X^p Y^q,
+\]
+and for each $j \in \{1,\dots,k\}$ let $F^{(j)}(X,Y) := F(X,Y)/(D + a_j X + b_j Y) = \sum_{p+q \le k-1} C_{p,q}^{(j)} X^p Y^q$. Then
+\begin{align}
+\per(A) &= D^{2(m-k)} \sum_{p+q \le k} (p+1)!\,q!\,(m-p-q)!\,C_{p,q}^2, \label{eq:rk3-per}\\
+L(A) &= D^{2(m-k)} \sum_{j=1}^k a_j^2 \sum_{p+q \le k-1} p!\,q!\,(m-1-p-q)!\,\bigl(C_{p,q}^{(j)}\bigr)^2. \label{eq:rk3-L}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Rescaling columns $2,\dots,n$ of $X$ by $1/D$ scales both $\per(A)$ and $L(A)$ by $D^{-2m}$ and replaces $(a_j, b_j, D)$ by $(x_j, y_j, 1)$ with $x_j = a_j/D$, $y_j = b_j/D$. Write the rescaled matrix as $u u^T + v v^T + w w^T$ with $u = (1, x_1,\dots,x_m)^T$, $v = (0, y_1,\dots,y_m)^T$, $w = (0, 1,\dots,1)^T$ (where $x_j = y_j = 0$ for $j > k$). Expanding $\per(u u^T + v v^T + w w^T)$ over partitions $\{1,\dots,n\} = S_1 \sqcup S_2 \sqcup S_3$ according to which rank-one summand is selected at row $i$, the vanishing $v_1 = w_1 = 0$ forces $1 \in S_1$ and $1 \in \sigma(S_1)$. Writing $T_1 = S_1\setminus\{1\}$ ($|T_1| = p$), $T_2 = S_2$ ($|T_2| = q$), and $T'_1 = \sigma(S_1)\setminus\{1\}$, $T'_2 = \sigma(S_2)$, there are $(p+1)!q!(m-p-q)!$ permutations sending $(S_1,S_2,S_3)$ to $(\sigma(S_1),\sigma(S_2),\sigma(S_3))$, and summing $\prod_{i\in T_1} x_i \prod_{j\in T_2} y_j$ over all disjoint pairs $(T_1,T_2)$ of sizes $(p,q)$ yields $[X^p Y^q]\prod_{j=1}^k(1 + x_j X + y_j Y) = D^{-k} C_{p,q}$. Multiplying back by $D^{2m}$ gives $D^{2m}(D^{-k}C_{p,q})^2 = D^{2(m-k)}C_{p,q}^2$, proving~\eqref{eq:rk3-per}. Similarly, for each $1 \le j \le k$, $\per(B_{j+1,j+1})$ expands with $F^{(j)}$ of degree $k - 1$ on $m - 1$ columns, giving $D^{2(m-1)}(D^{-(k-1)} C_{p,q}^{(j)})^2 = D^{2(m-k)} (C_{p,q}^{(j)})^2$ after multiplying by $a_{1,j+1}^2 = a_j^2$ (note $a_{1,j+1} = 0$ for $j > k$). Summing over $j = 1,\dots,k$ proves~\eqref{eq:rk3-L}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:real-refute}]
+Take $k = 28$, $D = 10$, and the $28$ points $\{(\pm U, \pm V) : (U,V) \in \mathcal{P}_7\}$ obtained from the seven first-quadrant integer pairs
+\[
+\mathcal{P}_7 := \{(35,7),\,(33,21),\,(30,34),\,(25,45),\,(19,54),\,(12,61),\,(4,64)\},
+\]
+which lie near an axis-aligned ellipse in $\R^2$ (with $x$-semi-axis approximately $35.5$ and $y$-semi-axis approximately $64.5$, balancing the first-row weights $a_j^2$ against the bivariate permanent denominator).
+
+For the unscaled points ($\lambda = 1$), each orbit $\{(\pm U, \pm V)\}$ contributes the exact integer quartic factor
+\[
+\prod_{\epsilon_1,\epsilon_2 \in \{\pm 1\}} (D + \epsilon_1 U X + \epsilon_2 V Y)
+= (D^2 - U^2 X^2 - V^2 Y^2)^2 - 4 U^2 V^2 X^2 Y^2,
+\]
+so $F_1(X,Y) := \prod_{(U,V)\in\mathcal{P}_7} \bigl((D^2 - U^2 X^2 - V^2 Y^2)^2 - 4 U^2 V^2 X^2 Y^2\bigr) \in \Z[X,Y]$. Moreover, for each orbit $(U,V) \in \mathcal{P}_7$, the four deleted polynomials $F_1(X,Y)/(D + \epsilon_1 U X + \epsilon_2 V Y)$ are related by the sign reflections $(X,Y) \mapsto (\pm X, \pm Y)$, so all four points in the orbit have identical squared coefficients $(C_{p,q}^{(j)})^2$ and identical $a_j^2 = U^2$. Let $F_1^{(U,V)}(X,Y) := F_1(X,Y)/(D - U X - V Y) \in \Z[X,Y]$, and define the exact nonnegative integer degree-level weights
+\begin{align*}
+W_d^{\mathrm{den}} &:= \sum_{p+q = d} (p+1)!\,q!\,\bigl([X^p Y^q]F_1\bigr)^2 \qquad (0 \le d \le 28),\\
+W_d^{\mathrm{num}} &:= \sum_{(U,V)\in\mathcal{P}_7} 4 U^2 \sum_{p+q = d} p!\,q!\,\bigl([X^p Y^q]F_1^{(U,V)}\bigr)^2 \qquad (0 \le d \le 27).
+\end{align*}
+
+Now fix any $n = m + 1 \ge 73$ and scale $(a_j, b_j) = (\pm\lambda U, \pm\lambda V)$ with $\lambda = \sqrt{m/72}$. Then $[X^p Y^q] F_\lambda = \lambda^{p+q} [X^p Y^q] F_1$ and $[X^p Y^q] F_\lambda^{(j)} = \lambda^{p+q} [X^p Y^q] F_1^{(j)}$, so Lemma~\ref{lem:rank3-formula} gives
+\begin{align*}
+\frac{\per(A_n^{\R})}{D^{2(m-28)}(m-28)!}
+&= \sum_{d=0}^{28} W_d^{\mathrm{den}} \left(\frac{m}{72}\right)^d \prod_{t=d}^{27}(m - t),\\
+\frac{L(A_n^{\R})}{D^{2(m-28)}(m-28)!}
+&= \sum_{d=1}^{28} W_{d-1}^{\mathrm{num}} \left(\frac{m}{72}\right)^d \prod_{t=d}^{27}(m - t).
+\end{align*}
+Multiplying both sides by $72^{28}$ defines the exact integer degree-$28$ gap polynomial
+\begin{equation}\label{eq:PR-def}
+P_{\R}(m) := \sum_{d=1}^{28} 72^{28-d} W_{d-1}^{\mathrm{num}}\, m^d \prod_{t=d}^{27}(m - t)
+- \sum_{d=0}^{28} 72^{28-d} W_d^{\mathrm{den}}\, m^d \prod_{t=d}^{27}(m - t) \in \Z[m].
+\end{equation}
+Exact integer expansion of $P_{\R}(72 + u) = \sum_{r=0}^{28} \gamma_r u^r$ (verified independently in both exact Python arithmetic and the Lean~4.36.0 kernel, Theorem~\texttt{real\_rank3\_all\_n\_ge\_73}) shows that all $29$ integer coefficients $\gamma_0,\dots,\gamma_{28}$ are strictly positive, with constant term $\gamma_0 = 240586039545232754171783\dots > 0$ and leading term $\gamma_{28} = 357701226524691743240837\dots > 0$. Therefore $P_{\R}(72 + u) > 0$ for every integer $u \ge 0$, proving $L(A_n^{\R}) > \per(A_n^{\R})$ for all $n \ge 73$.
+
+At $n = 73$ ($m = 72$, $\lambda = 1$), $X_{73} \in \Z^{3\times 73}$, so $A_{73}^{\R} = X_{73}^T X_{73} \in \Z^{73\times 73}$ is an exact integer positive semidefinite matrix of rank three with exact reduced ratio $R(A_{73}^{\R}) = 1.005916942843238683\dots > 1$ (whose reduced numerator and denominator are $174$-digit integers). Taking $m \to \infty$ gives the asymptotic ratio
+\[
+\lim_{n\to\infty} R(A_n^{\R})
+= \frac{\sum_{d=1}^{28} 72^{-d} W_{d-1}^{\mathrm{num}}}{\sum_{d=0}^{28} 72^{-d} W_d^{\mathrm{den}}}
+= 1.082128419661\dots
+\]
+Finally, for every $n \ge 73$, the direct sum $A_{73}^{\R} \oplus I_{n-73} \in \Z^{n\times n}$ preserves $R$ by Theorem~\ref{thm:basic}(d), yielding exact integer counterexamples in all dimensions $n \ge 73$, while Theorem~\ref{thm:real-rank2} establishes that rank two is the sharp rank threshold over $\R$.
+\end{proof}
+
+\section{Computational and Formal Verification Architecture}\label{sec:verification}
+
+All numerical, algebraic, and formal certificates accompanying this paper are archived in the public MIT-licensed repository
+\begin{center}
+\url{https://github.com/lluiseriksson/drury-linear-permanent-resolution}
+\end{center}
+and validated continuously in GitHub Actions across four independent layers:
+\begin{enumerate}
+\item \textbf{Zero-float exact and interval verification (\texttt{verify/verify\_zero\_float.py}).} An AST audit (\texttt{verify/check\_ast.py}) certifies zero floating-point literals, zero \texttt{float()} calls, and zero floating-point library imports. All computations use Python exact integers, \texttt{fractions.Fraction}, SymPy exact algebra, and \texttt{python-flint} ball arithmetic (\texttt{arb}/\texttt{acb} at $50$-digit precision), including direct Ryser permanent cross-checks against the rank-two and rank-three formulas (including an explicit $15\times 15$ \texttt{flint.acb} Ryser evaluation of $A_{15,7}$).
+\item \textbf{Independent $50$-digit arbitrary-precision cross-check (\texttt{verify/hp\_check.py}).} Uses \texttt{mpmath} at $50$ decimal digits to recompute the $40\times 40$ truncation eigenvalues of $M_\infty$, the finite and asymptotic ratios of Theorems~\ref{thm:complex-refute} and~\ref{thm:real-refute}, and the dyadic constants of Theorem~\ref{thm:unbounded}.
+\item \textbf{Adversarial test suite (\texttt{tests/test\_all.py}).} Runs under \texttt{pytest -W error} and includes negative controls verifying that perturbing certificates beyond their certified thresholds triggers assertion failures (e.g., testing $\lambda_{\mathrm{ub}} = 0.61393$ fails $LDL^T$, testing $n = 14$ with $k = 7$ fails violation, and testing $n = 72$ with $\mathcal{P}_7$ fails violation).
+\item \textbf{Pure \texttt{Init}-only Lean~4.36.0 formalization (\texttt{lean/}).} Compiles cleanly with the strict flag \texttt{-DwarningAsError=true}, zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, and zero external dependencies. An automated audit (\texttt{lean/AuditAxioms.lean}) confirms that all $18$ exported theorems depend only on standard axioms contained in the set $\{\texttt{propext}, \texttt{Quot.sound}\}$ (without even \texttt{Classical.choice}).
+\end{enumerate}
+
+Table~\ref{tab:lean-scope} states the exact correspondence between each theorem of this paper and the Lean~4.36.0 declarations, explicitly distinguishing what is kernel-proved in Lean from what is proved analytically in the text and certified in \texttt{verify\_zero\_float.py}.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\caption{Exact scope correspondence between paper theorems, Lean~4.36.0 declarations (standard axioms $\subseteq \{\texttt{propext}, \texttt{Quot.sound}\}$), and exact/interval-arithmetic certificates.}
+\label{tab:lean-scope}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{1.8cm} >{\raggedright\arraybackslash}p{5.9cm} >{\raggedright\arraybackslash}p{6.9cm} @{}}
+\toprule
+Paper Result & Lean~4.36.0 Declarations (\texttt{DruryPermanent.*}) & Scope Proved in Lean vs.\ Analytic / Exact-Arb Layer \\
+\midrule
+Theorem~\ref{thm:basic} &
+\texttt{drury\_n2\_exact},\newline
+\texttt{drury\_n3\_schur\_identity},\newline
+\texttt{drury\_n3\_inequality},\newline
+\texttt{direct\_sum\_preserves\_violation} &
+Lean proves the $n=2$ and $n=3$ Schur-adjugate inequalities over $\Z$ and direct-sum violation preservation. General $\C$/$\R$ cases, $P(B)\succeq 0$, rank-$1$, nonnegative cone, and Lieb's bound are proved analytically in Section~\ref{sec:basic}. \\
+\addlinespace
+Theorem~\ref{thm:real-rank2} &
+\texttt{factorial\_log\_convexity},\newline
+\texttt{christoffel\_darboux\_m2},\newline
+\texttt{christoffel\_darboux\_m3\_q1},\newline
+\texttt{m2\_charpoly\_factor},\newline
+\texttt{m\_inf\_tail\_ratio\_bound} &
+Lean proves factorial log-convexity, $m=2,3$ Christoffel-Darboux identities, $M_2$ characteristic polynomial, and the universal tail ratio $c(a,t+1)/c(a,t) \le 3/4$ for all $t \ge \max(8,a+2)$. General-$m$ Christoffel-Darboux and Gamma-integral Schur comparison are proved analytically in Section~\ref{sec:real-rank2}; the $30$-row Schur sum and $25\times 25$ $LDL^T$ / Rayleigh bounds are certified in FLINT-Arb. \\
+\addlinespace
+Theorem~\ref{thm:complex-refute} &
+\texttt{complex\_n15\_per\_eq},\newline
+\texttt{complex\_n15\_L\_eq},\newline
+\texttt{complex\_n15\_violation},\newline
+\texttt{complex\_n15\_exact\_ratio},\newline
+\texttt{complex\_rank2\_all\_n\_ge\_15},\newline
+\texttt{complex\_gaussian\_int\_n132\_violation} &
+Lean proves the exact $n=15$ values and ratio $8479/8355$, strict positivity of $P_{\C}(14+u)$ for every $u \in \N$ (all $n \ge 15$), and the $n=132$ Gaussian-integer violation. Formula~\eqref{eq:circle-exact} is proved analytically in Section~\ref{sec:complex-refute} and cross-checked by $15\times 15$ \texttt{flint.acb} Ryser permanent. \\
+\addlinespace
+Theorem~\ref{thm:unbounded} &
+\texttt{fallingNat\_le\_pow},\newline
+\texttt{finite\_to\_bf\_falling\_factorial} &
+Lean proves $m^{\underline{p}} \le m^p$ and $m^p \le 2\,m^{\underline{p}}$ for all $m \ge K^2$ and $p \le K$ (the combinatorial core of Lemma~\ref{lem:bf-compare}). The Bargmann-Fock Gaussian integral bound~\eqref{eq:dyadic-ptwise} is proved analytically in Section~\ref{sec:unbounded} with constants certified in FLINT-Arb. \\
+\addlinespace
+Theorem~\ref{thm:real-refute} &
+\texttt{real\_rank3\_all\_n\_ge\_73} &
+Lean proves that for the integer weights $W_d^{\mathrm{den}}, W_{d-1}^{\mathrm{num}}$ from $\mathcal{P}_7$, the degree-$28$ gap polynomial $P_{\R}(72+u)$ is strictly positive for every $u \in \N$ (all $n \ge 73$). Derivation of $W_d^{\mathrm{den}}, W_{d-1}^{\mathrm{num}}$ from $F_1(X,Y)$ is proved in Lemma~\ref{lem:rank3-formula} and verified in exact Python integer arithmetic (with $n=7$ Ryser cross-check). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\appendix
+\section{Self-Contained Certificate Data}\label{app:certificates}
+
+For complete independent reproducibility, we record all exact parameters and certified constants generated by \texttt{verify/verify\_zero\_float.py} (exported to \texttt{verify/constants\_verified.json}).
+
+\subsection*{A.1 Real Rank-Two Spectral Barrier (Theorem~\ref{thm:real-rank2})}
+\begin{itemize}
+\item \textbf{Closed-form row-sum bounds:} $B(30) \in (0.4324765094, 0.4324765095) < 44/100$; $B(50) \in (0.2178311861, 0.2178311862) < 22/100$.
+\item \textbf{Elementary weighted Schur test ($w_2 = 5/4$, $w_{a\ne 2} = 1$, $T(a) = \max(8,a+2)$):} maximum over $0 \le a \le 29$ is $0.8953550848\dots < 9/10$.
+\item \textbf{Sharp $K = 25$ block $LDL^T$ certificate:} $C_{\mathrm{ub}} = 22/100$, $\lambda_{\mathrm{ub}} = 61394/100000 = 0.61394$, truncation $j < 150$ plus geometric tail $4 c(a, 150 - i)$. Maximum row tail sum $\max_i \rho_i$: $0.0191911838\dots$ (even block) and $0.0188142735\dots$ (odd block). Minimum certified $LDL^T$ pivots: $0.0091359093\dots > 0$ (even block) and $0.1139399655\dots > 0$ (odd block).
+\item \textbf{Certified lower bound vector $v_{\mathrm{rat}}$ on $M^{\mathrm{even}}$ (indices $2i$, $0 \le i \le 9$):}
+\begin{align*}
+10^6 v_{\mathrm{rat}} = (&567678,\; -813212,\; -113190,\; 20092,\; 39512,\\
+&31937,\; 20836,\; 12074,\; 6317,\; 2903).
+\end{align*}
+Its exact FLINT-Arb Rayleigh quotient is $0.61393629697372\dots > 0.613936$.
+\item \textbf{Asymptotic real rank-two lower bound:} $(1+\sqrt{7})/6 = 0.60762521851076\dots$
+\end{itemize}
+
+\subsection*{A.2 Complex Rank-Two Witnesses and Dyadic Constants (Theorems~\ref{thm:complex-refute} and~\ref{thm:unbounded})}
+\begin{itemize}
+\item \textbf{Complex $n = 15$ witness ($m=14$, $k=7$, $R^2=2$):} $\per(A_{15,7}) = 113{,}189{,}529{,}600$, $L(A_{15,7}) = 114{,}869{,}422{,}080$, gap $= 1{,}679{,}892{,}480$, exact reduced ratio $8479/8355 = 1.0148414123279\dots$; asymptotic limit
+\[
+\lim_{n\to\infty} R(A_{n,7}) = \frac{1{,}008{,}364}{863{,}863} = \frac{144{,}052}{123{,}409} = 1.1672730513982\dots
+\]
+\item \textbf{Coefficients of $P_{\C}(14+u)$ (from $u^7$ down to $u^0$):}
+\begin{align*}
+[&144501,\; 10861144,\; 341118645,\; 5742956702,\\
+&54917275868,\; 286432020168,\; 673486877056,\; 274496764416].
+\end{align*}
+\item \textbf{Gaussian-integer witness ($n = 132$, $m = 131$, $k = 4$, $R = 6$):} exact ratio
+$R(A_{132}^{\Z[i]}) = 1.00007477111289\dots$
+\item \textbf{Dyadic unboundedness constants ($\beta = 4$):} $\sqrt{2}/e = 0.5202600950\dots < 3/5$, $C_4 = \frac{25}{4} e^{9/4} = 59.2983489772\dots < 60$, $50 e^{9/4} = 474.3867918179\dots < 475$, and $1/(50 e^{9/4}) = 0.002107984491\dots$
+\item \textbf{Exact rational Bargmann-Fock ratios for $\beta = 2$ dyadic circles ($M = 1,\dots,5$):}
+$0.5673624288$, $1.0921937705$, $1.5974066259$, $2.0939167658$, $2.5863137655$.
+\end{itemize}
+
+\subsection*{A.3 Real Rank-Three Integer Witness (Theorem~\ref{thm:real-refute})}
+\begin{itemize}
+\item \textbf{Generating parameters:} $D = 10$, $k = 28$, seven first-quadrant pairs
+\[
+\mathcal{P}_7 = \{(35,7),\,(33,21),\,(30,34),\,(25,45),\,(19,54),\,(12,61),\,(4,64)\}.
+\]
+\item \textbf{Exact $n = 73$ integer witness ($m = 72$, $\lambda = 1$):} $R(A_{73}^{\R}) = 1.005916942843238683\dots$, with reduced integer numerator and denominator of $174$ decimal digits each; asymptotic limit $\lim_{n\to\infty} R(A_n^{\R}) = 1.08212841966177\dots$
+\item \textbf{All-$n \ge 73$ polynomial certificate $P_{\R}(72+u)$:} degree $28$, all $29$ integer coefficients strictly positive, with constant coefficient prefix \texttt{240586039545232754171783...} and leading ($u^{28}$) coefficient prefix \texttt{357701226524691743240837...}; all $29$ exact integer weights and polynomial coefficients are archived verbatim in \texttt{RealRefutation.lean} inside directory \texttt{lean/DruryPermanent/} and reproduced from $\mathcal{P}_7$ and $D = 10$ by the script \texttt{verify\_zero\_float.py}.
+\end{itemize}
+
+\begin{thebibliography}{9}
+
+\bibitem{Chalmers2026}
+L.~Chalmers,
+\emph{A real counterexample to the Drury permanent conjecture},
+Electronic Journal of Linear Algebra \textbf{42} (2026), 708 to 729.
+\texttt{doi:10.13001/ela.2026.10718}.
+
+\bibitem{Chollet1982}
+J.~Chollet,
+\emph{Unsolved problems: Is there a permanental analogue to Oppenheim's inequality?},
+American Mathematical Monthly \textbf{89} (1982), no.~1, 57 to 58.
+
+\bibitem{Drury2016priv}
+S.~W.~Drury,
+\emph{Two open problems on permanents},
+private communication to F.~Zhang, May~30, 2016 (cited in~\cite{Zhang2016}).
+
+\bibitem{Hutchinson2017}
+G.~Hutchinson,
+\emph{A counterexample to the Drury permanent conjecture},
+Special Matrices \textbf{5} (2017), 301 to 302.
+
+\bibitem{Lieb1966}
+E.~H.~Lieb,
+\emph{Proofs of some conjectures on permanents},
+Journal of Mathematics and Mechanics \textbf{16} (1966), 127 to 134.
+
+\bibitem{Marcus1964}
+M.~Marcus,
+\emph{The permanent analogue of the Hadamard determinant theorem},
+Bulletin of the American Mathematical Society \textbf{70} (1964), 308 to 313.
+
+\bibitem{MarcusNewman1962}
+M.~Marcus and M.~Newman,
+\emph{Inequalities for the permanent function},
+Annals of Mathematics \textbf{75} (1962), 47 to 62.
+
+\bibitem{Zhang2016}
+F.~Zhang,
+\emph{An update on a few permanent conjectures},
+Special Matrices \textbf{4} (2016), 305 to 316;
+see also \texttt{arXiv:1608.02844v1} (August~2016), Equations~(19) and~(20).
+
+\end{thebibliography}
+
+\end{document}
