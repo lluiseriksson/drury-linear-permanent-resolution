@@ -42,12 +42,12 @@ L(A) := \sum_{k=2}^n |a_{1k}|^2 \per(B_{kk}) \le \per(A),
 \]
 remarking that this linear inequality itself was an interesting open problem. While the stronger quadratic inequality was disproved over $\C$ by Hutchinson (2017) and over $\R$ by Chalmers (2026), the linear conjecture remained open over both $\C$ and $\R$.
 
-We resolve Drury's linear permanent conjecture completely over both fields, establishing its exact dimension, rank, and asymptotic behavior. Let $\Gamma_n^{\C}$ and $\Gamma_n^{\R}$ denote the suprema of $L(A)/\per(A)$ over positive semidefinite Hermitian and real symmetric $n \times n$ matrices with $\per(A) > 0$. First, we prove the exact small-dimension constants $\Gamma_2^{\C} = \Gamma_2^{\R} = \Gamma_3^{\C} = \Gamma_3^{\R} = 1/2$, the universal Lieb upper bound $\Gamma_n^{\C} \le (n-1)/2$, the rank-one identity $L(A) = \per(A)/n$, and validity on the entrywise nonnegative Hermitian cone. Second, for every $n \ge 2$ and every real symmetric positive semidefinite matrix $A$ of rank at most two, we prove unconditionally that $L(A) \le \lambda_{\max}(M_\infty)\per(A) < \per(A)$ via a Christoffel-Darboux reduction to an infinite symmetric operator $M_\infty$ combined with a Gamma-integral correlation factorization and Schur's product theorem; an elementary weighted Schur test gives $\|M_\infty\|_{\ell^2\to\ell^2} < 9/10$, interval-arithmetic block $LDL^T$ certification narrows $\lambda_{\max}(M_\infty)$ to $(0.613936, 0.613940)$, and an explicit real rank-two family attains the asymptotic lower bound $(1+\sqrt{7})/6 \approx 0.607625$. Third, over $\C$ we refute the conjecture at rank two for every $n \ge 15$ by an explicit roots-of-unity family (giving exact reduced ratio $8479/8355$ at $n=15$ and a pure Gaussian-integer witness at $n=132$), and we prove unconditional logarithmic unboundedness $\Gamma_n^{\C} \ge \lfloor \frac{1}{2}\log_2(n/16)\rfloor / (50 e^{9/4}) = \Omega(\log n)$ for all $n \ge 64$ via a finite-dimension to Bargmann-Fock comparison lemma and a dyadic circle construction. Fourth, over $\R$ we refute the conjecture at rank three for every $n \ge 73$ via an explicit integer rank-three positive semidefinite witness $A_{73}^{\R} \in \Z^{73\times 73}$ with ratio $1.0059169\dots > 1$ and an all-$n \ge 73$ degree-$28$ polynomial positivity certificate, thereby establishing rank two as the sharp rank threshold over $\R$. All rational, interval-arithmetic, arbitrary-precision, and pure \texttt{Init}-only Lean~4.36.0 verification artifacts are publicly archived.
+We resolve Drury's linear permanent conjecture completely over both fields, establishing its exact small-dimension constants, sharp real rank threshold, complex logarithmic unboundedness, and explicit counterexample families over both fields. Let $\Gamma_n^{\C}$ and $\Gamma_n^{\R}$ denote the suprema of $L(A)/\per(A)$ over positive semidefinite Hermitian and real symmetric $n \times n$ matrices with $\per(A) > 0$. First, we prove the exact small-dimension constants $\Gamma_2^{\C} = \Gamma_2^{\R} = \Gamma_3^{\C} = \Gamma_3^{\R} = 1/2$, the universal Lieb upper bound $\Gamma_n^{\C} \le (n-1)/2$, the rank-one identity $L(A) = \per(A)/n$, and validity on the entrywise nonnegative Hermitian cone. Second, for every $n \ge 2$ and every real symmetric positive semidefinite matrix $A$ of rank at most two, we prove unconditionally that $L(A) \le \lambda_{\max}(M_\infty)\per(A)$ with $\lambda_{\max}(M_\infty) < 1$ (hence $L(A) < \per(A)$ whenever $\per(A) > 0$) via a Christoffel-Darboux reduction to an infinite symmetric operator $M_\infty$ combined with a Gamma-integral correlation factorization and Schur's product theorem; an elementary finite-row weighted Schur test gives $\|M_\infty\|_{\ell^2\to\ell^2} < 9/10$, interval-arithmetic block $LDL^T$ certification narrows $\lambda_{\max}(M_\infty)$ to $(0.613936, 0.613940)$, and an explicit real rank-two family approaches the asymptotic lower bound $(1+\sqrt{7})/6 \approx 0.607625$. Third, over $\C$ we refute the conjecture at rank two for every $n \ge 15$ by an explicit roots-of-unity family (giving exact reduced ratio $8479/8355$ at $n=15$ and a pure Gaussian-integer witness at $n=132$), and we prove unconditional logarithmic unboundedness $\Gamma_n^{\C} \ge \lfloor \frac{1}{2}\log_2(n/16)\rfloor / (50 e^{9/4}) = \Omega(\log n)$ for all $n \ge 64$ via a finite-dimension to Bargmann-Fock comparison lemma and a dyadic circle construction. Fourth, over $\R$ we refute the conjecture at rank three for every $n \ge 73$ via an explicit integer rank-three positive semidefinite witness $A_{73}^{\R} \in \Z^{73\times 73}$ with ratio $1.0059169\dots > 1$ and an all-$n \ge 73$ degree-$28$ polynomial positivity certificate, thereby establishing rank two as the sharp rank threshold over $\R$. All rational, interval-arithmetic, arbitrary-precision, and pure \texttt{Init}-only Lean~4.36.0 verification artifacts are publicly archived.
 \end{abstract}
 
 \section{Introduction and Main Results}
 
-Let $\Hp$ denote the cone of $n \times n$ Hermitian positive semidefinite matrices over $\C$, and let $\Sp \subset \Hp$ denote the subcone of real symmetric positive semidefinite matrices. The permanent of $A = (a_{ij}) \in \C^{n\times n}$ is defined by $\per(A) := \sum_{\sigma \in S_n} \prod_{i=1}^n a_{i,\sigma(i)}$, with the standard convention that the permanent of an empty ($0 \times 0$) matrix equals $1$. By Marcus's theorem~\cite{Marcus1964}, $\per(A) \ge 0$ for every $A \in \Hp$, and by Marcus and Newman~\cite{MarcusNewman1962} and Lieb~\cite{Lieb1966}, permanent inequalities on $\Hp$ exhibit deep multilinear structure while defying naive analogies with determinants.
+Let $\Hp$ denote the cone of $n \times n$ Hermitian positive semidefinite matrices over $\C$, and let $\Sp \subset \Hp$ denote the subcone of real symmetric positive semidefinite matrices. The permanent of $A = (a_{ij}) \in \C^{n\times n}$ is defined by $\per(A) := \sum_{\sigma \in S_n} \prod_{i=1}^n a_{i,\sigma(i)}$, with the standard convention that the permanent of an empty ($0 \times 0$) matrix equals $1$. By Marcus's theorem~\cite{Marcus1963}, $\per(A) \ge 0$ for every $A \in \Hp$, and by Marcus and Newman~\cite{MarcusNewman1962} and Lieb~\cite{Lieb1966}, permanent inequalities on $\Hp$ exhibit deep multilinear structure while defying naive analogies with determinants.
 
 For any $A \in \Hp$ with $n \ge 2$, let $B := A(1|1) \in \mathcal{H}_{n-1}^+$ be the principal submatrix obtained by deleting row~$1$ and column~$1$ of $A$, and for each $k \in \{2,\dots,n\}$ let $B_{kk} := A(\{1,k\}|\{1,k\}) \in \mathcal{H}_{n-2}^+$ be the principal submatrix obtained by deleting rows and columns $1$ and $k$ of $A$ (following Zhang's indexing of $B$ by $\{2,\dots,n\}$). Define the linear Drury functional
 \[
@@ -103,16 +103,16 @@ In sharp contrast to the complex case, Drury's linear conjecture holds with a un
 \begin{theorem}[All-dimension real rank-two validity and Christoffel-Darboux spectral barrier]\label{thm:real-rank2}
 The matrix $M_\infty$ defines a bounded self-adjoint operator on $\ell^2(\N_0)$ whose even-index and odd-index blocks decouple. For every $n \ge 2$ and every real symmetric positive semidefinite matrix $A \in \Sp$ with $\rank(A) \le 2$,
 \[
-L(A) \le \lambda_{\max}(M_\infty)\,\per(A) < \per(A).
+L(A) \le \lambda_{\max}(M_\infty)\,\per(A), \qquad \text{with } \lambda_{\max}(M_\infty) < 1
 \]
-More precisely:
+(in particular, $L(A) < \per(A)$ whenever $\per(A) > 0$). More precisely:
 \begin{enumerate}
-\item[(a)] An elementary hand-auditable weighted Schur test proves $\|M_\infty\|_{\ell^2\to\ell^2} < 0.8954 < \frac{9}{10} < 1$.
+\item[(a)] An elementary finite-row weighted Schur test proves $\|M_\infty\|_{\ell^2\to\ell^2} < 0.8954 < \frac{9}{10} < 1$.
 \item[(b)] Rigorous interval-arithmetic block $LDL^T$ factorization with a diagonal Schur complement bound certifies
 \[
 0.613936 < \lambda_{\max}(M_\infty) < 0.613940.
 \]
-\item[(c)] Conversely, explicit real rank-two matrices achieve the asymptotic lower bound
+\item[(c)] Conversely, an explicit real rank-two family approaches the asymptotic ratio $(1+\sqrt{7})/6$ as $n \to \infty$, yielding
 \[
 \sup_{n \ge 2}\;\sup_{\substack{A \in \Sp,\; \rank(A)\le 2 \\ \per(A) > 0}} R(A) \ge \frac{1+\sqrt{7}}{6} = 0.6076252185\dots
 \]
@@ -178,7 +178,7 @@ where $P(B)_{kj} := \per(B(j|k))$. To verify $P(B) \in \mathcal{H}_{n-1}^+$, wri
 \]
 and set $\phi_j := \bigodot_{i \in \{2,\dots,n\}\setminus\{j\}} y_i$. Then the Gram matrix $G$ of $\{\phi_2,\dots,\phi_n\}$ has entries $G_{jk} = \langle \phi_j, \phi_k \rangle = \per(B(j|k)) = P(B)_{kj}$. Thus $G \in \mathcal{H}_{n-1}^+$, and since $P(B) = G^T = \overline{G}$ is the entrywise complex conjugate of a Hermitian positive semidefinite matrix, $P(B) \in \mathcal{H}_{n-1}^+$.
 
-Now fix $B \succ 0$. By the Schur complement characterization, $A \in \Hp$ if and only if $a_{11} \ge v^* B^{-1} v$. Since $\per(B) \ge \prod_{k=2}^n b_{kk} > 0$~\cite{Marcus1964}, minimizing $\per(A)$ over $a_{11}$ for fixed $v \ne 0$ sets $a_{11} = v^* B^{-1} v$, yielding
+Now fix $B \succ 0$. By the Schur complement characterization, $A \in \Hp$ if and only if $a_{11} \ge v^* B^{-1} v$. Since $\per(B) \ge \prod_{k=2}^n b_{kk} > 0$~\cite{Marcus1963}, minimizing $\per(A)$ over $a_{11}$ for fixed $v \ne 0$ sets $a_{11} = v^* B^{-1} v$, yielding
 \begin{align*}
 \sup_{\substack{A \in \Hp,\; A(1|1) = B \\ \per(A) > 0}} R(A)
 &= \max_{v \in \C^{n-1}\setminus\{0\}} \frac{v^* D(B) v}{v^*\bigl(\per(B)\,B^{-1} + P(B)\bigr)v}\\
@@ -210,7 +210,7 @@ Summing over $k = 2,\dots,n$ yields $2L(A) \le (n-1)\per(A)$, hence $\Gamma_n^{\
 
 \section{All-Dimension Real Rank-Two Spectral Barrier}\label{sec:real-rank2}
 
-We prove Theorem~\ref{thm:real-rank2} in four steps: exact rank-two permanent reduction via elementary symmetric polynomials, a Christoffel-Darboux identity transforming $L(A)$ into a quadratic form $u^T M_m u$, a Gamma-integral correlation factorization showing $\lambda_{\max}(M_m) \le \lambda_{\max}(M_\infty)$, and both an elementary hand-auditable Schur test and a sharp interval-arithmetic $LDL^T$ certification of $\lambda_{\max}(M_\infty)$.
+We prove Theorem~\ref{thm:real-rank2} in four steps: exact rank-two permanent reduction via elementary symmetric polynomials, a Christoffel-Darboux identity transforming $L(A)$ into a quadratic form $u^T M_m u$, a Gamma-integral correlation factorization showing $\lambda_{\max}(M_m) \le \lambda_{\max}(M_\infty)$, and both an elementary finite-row weighted Schur test and a sharp interval-arithmetic $LDL^T$ certification of $\lambda_{\max}(M_\infty)$.
 
 \begin{lemma}[Rank-two permanent and Christoffel-Darboux reduction]\label{lem:cd-reduction}
 Let $m \ge 1$, $n = m + 1$, and $z = (z_1,\dots,z_m) \in \C^m$. Form the rank-at-most-two Hermitian positive semidefinite matrix $A(z) := X^* X \in \Hp$ whose factor $X \in \C^{2\times n}$ has column~$1$ equal to $(1,0)^T$ and column $j+1$ equal to $(z_j,1)^T$ ($1 \le j \le m$). Let $e_r(z)$ denote the $r$th elementary symmetric polynomial of $z$ (with $e_0(z) = 1$ and $e_r(z) = 0$ for $r < 0$ or $r > m$), and let $z_{\setminus j} \in \C^{m-1}$ denote $z$ with $z_j$ deleted. Then:
@@ -561,7 +561,7 @@ using $50\,e^{9/4} = 474.38679\dots < 475$.
 \end{proof}
 
 \begin{remark}
-Taking $\beta = 2$ ($R_\ell^2 = 2 k_\ell$) in the same dyadic construction gives much sharper concrete ratios: exact rational evaluation of $\mathcal{R}(f_M)$ yields $0.567362$, $1.092194$, $1.597407$, $2.093917$, and $2.586314$ for $M = 1,2,3,4,5$ respectively, growing by approximately $+0.50$ per dyadic circle.
+Varying the radius parameter $\beta > 0$ in $R_\ell^2 = \beta k_\ell$ (taking $\beta = 2$ instead of $\beta = 4$) in the same dyadic construction gives sharper concrete ratios: exact rational evaluation of $\mathcal{R}(f_M)$ yields $0.567362$, $1.092194$, $1.597407$, $2.093917$, and $2.586314$ for $M = 1,2,3,4,5$ respectively, growing by approximately $+0.50$ per dyadic circle.
 \end{remark}
 
 \section{Real Rank-Three Refutation for All \texorpdfstring{$n \ge 73$}{n >= 73}}\label{sec:real-refute}
@@ -762,10 +762,11 @@ E.~H.~Lieb,
 \emph{Proofs of some conjectures on permanents},
 Journal of Mathematics and Mechanics \textbf{16} (1966), 127 to 134.
 
-\bibitem{Marcus1964}
+\bibitem{Marcus1963}
 M.~Marcus,
 \emph{The permanent analogue of the Hadamard determinant theorem},
-Bulletin of the American Mathematical Society \textbf{70} (1964), 308 to 313.
+Bulletin of the American Mathematical Society \textbf{69} (1963), no.~4, 494 to 497,
+\url{https://doi.org/10.1090/S0002-9904-1963-10975-1}.
 
 \bibitem{MarcusNewman1962}
 M.~Marcus and M.~Newman,
